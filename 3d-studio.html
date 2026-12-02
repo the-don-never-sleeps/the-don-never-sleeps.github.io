@@ -1,1 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>استوديو 3D — استوديو نور</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:Tahoma,Arial,sans-serif;background:#0b1220;color:#e6edf7;font-size:15px;overscroll-behavior:none}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0f766e;color:#fff}
+header h1{margin:0;font-size:16px;font-weight:bold;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}
+.pill{border:0;border-radius:999px;background:#0b1220;color:#fff;padding:8px 14px;font-size:14px;font-family:inherit;cursor:pointer}
+#viewwrap{position:relative;background:#070c15;touch-action:none;overflow:hidden}
+#cv{display:block;width:100%;height:52vh;min-height:300px;outline:none}
+#emptyHint{display:none;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(82%,300px);text-align:center;background:rgba(6,14,24,.82);border:1px solid #1c2740;border-radius:14px;padding:14px;color:#c7d3e3;font-size:13px;line-height:1.8}
+#emptyHint.on{display:block}#emptyHint b{display:block;font-size:15px;color:#e6edf7}#emptyHint span{display:block;margin-bottom:8px}
+#emptyHint div{display:flex;gap:8px;justify-content:center}#emptyHint .b{margin:0;flex:1}
+#hud{position:absolute;top:8px;inset-inline-start:8px;display:flex;gap:6px;pointer-events:none}
+#hud span{font-size:11px;background:rgba(6,14,24,.7);border:1px solid #1c2740;color:#93a4bd;border-radius:8px;padding:3px 8px}
+#glmsg{display:none;position:absolute;inset:0;background:#0b1220;color:#f3d1d1;padding:26px 18px;font-size:15px;line-height:1.9;text-align:center}
+#glmsg.on{display:block}
+#options{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#0f1828;border-bottom:1px solid #1c2740;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#options::-webkit-scrollbar{display:none}
+#options .tname{font-size:11.5px;color:#5eead4;font-weight:bold;flex:0 0 auto}
+#options button{min-height:34px;border:1px solid #1c2740;background:#0b1220;color:#eef3fb;border-radius:9px;padding:5px 9px;font-size:12px;font-family:inherit;cursor:pointer;flex:0 0 auto}
+#options button.on{border-color:#14b8a6;color:#5eead4;background:#0c2a26}
+#options .sep{width:1px;height:22px;background:#1c2740;flex:0 0 auto}
+#options::after{content:'';flex:0 0 12px}
+#rail{display:flex;gap:6px;padding:8px 10px;background:#0b1220;border-top:1px solid #1c2740;border-bottom:1px solid #1c2740;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+#rail::-webkit-scrollbar{display:none}
+#rail button{flex:0 0 auto;min-width:64px;min-height:54px;border:1px solid #1c2740;border-radius:14px;background:#0f1828;color:#93a4bd;font-size:11.5px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 8px}
+#rail button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail button.on{border-color:#14b8a6;color:#5eead4;background:#0c2a26}
+#rail button:active{transform:scale(.96)}
+nav#tabs{position:sticky;bottom:0;z-index:20;display:flex;background:#111a2b;border-top:1px solid #1e2a3f;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+nav#tabs::-webkit-scrollbar{display:none}
+nav#tabs button{flex:1 0 auto;min-width:64px;padding:11px 8px;border:0;background:none;color:#93a4bd;font-size:13px;font-family:inherit;border-top:3px solid transparent;cursor:pointer}
+nav#tabs button.on{color:#5eead4;border-top-color:#5eead4;font-weight:bold}
+section.panel{display:none;padding:10px 12px 90px}
+section.panel.on{display:block}
+.card{background:#111a2b;border:1px solid #1e2a3f;border-radius:12px;padding:10px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 90px}
+label{display:block;font-size:12px;color:#93a4bd;margin:6px 0 4px}
+input[type=range]{width:100%;accent-color:#14b8a6}
+input[type=color]{width:100%;height:40px;padding:3px;border:1px solid #2b4a6e;border-radius:8px;background:#0b1220;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+input[type=text],input[type=number],select{width:100%;padding:10px;border-radius:8px;border:1px solid #263449;background:#0b1220;color:#e6edf7;font-size:15px;font-family:inherit}
+input[type=color]{width:100%;height:42px;border:1px solid #263449;border-radius:8px;background:#0b1220}
+.b{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-family:inherit;cursor:pointer;margin:4px 0;width:100%}
+.b.g{background:#334155}
+.b.r{background:#b91c1c}
+.b:disabled{opacity:.45}
+.lay{display:flex;align-items:center;gap:8px;padding:9px;border-radius:8px;border:1px solid #1c2740;margin-bottom:6px;background:#0b1220;cursor:pointer}
+.lay.on{border-color:#14b8a6;background:#0d1b2c}
+.lay .nm{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay button{background:#1e2a3f;border:0;color:#e6edf7;border-radius:6px;padding:6px 9px;font-size:12px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.lay button svg{width:15px;height:15px;display:block}
+.lay button.off{color:#7c8ba1}
+.note{font-size:12px;color:#93a4bd;line-height:1.7}
+#side{display:contents}
+@media(min-width:900px){
+  body{display:grid;grid-template-columns:336px 1fr;grid-template-rows:auto 1fr auto;
+       grid-template-areas:"head head" "side view" "side opts";height:100vh;height:100dvh;overflow:hidden}
+  header{grid-area:head}
+  #viewwrap{grid-area:view}
+  #cv{height:100%}
+  #options{grid-area:opts;border-top:1px solid #1c2740;border-bottom:0}
+  #side{display:flex;flex-direction:column;grid-area:side;background:#0f1828;border-inline-start:1px solid #1c2740;overflow:hidden}
+  #rail{order:0;flex-wrap:wrap;border-top:0;background:#0f1828;padding:14px 10px 10px}
+  #rail button{flex:1 1 70px}
+  nav#tabs{order:1;position:static;background:#111a2b;border-top:1px solid #1c2740}
+  section.panel{order:2;flex:1 1 auto;overflow:auto;padding:10px 12px 28px}
+}
+#walk,#keys{position:fixed;inset:0;background:rgba(6,10,18,.74);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+#walk.on,#keys.on{display:flex}
+#walk .wcard,#keys .wcard{background:#0f1828;border:1px solid #2b4a6e;border-radius:16px;padding:18px;max-width:430px;width:100%;box-shadow:0 18px 60px rgba(0,0,0,.55);max-height:86vh;overflow:auto}
+#walk h3,#keys h3{margin:0 0 6px;font-size:17px}
+#walk p,#keys p{margin:0 0 14px;color:#a7b6ca;font-size:14px;line-height:1.65}
+#walk .wstep,#keys .wstep{font-size:12px;color:#5eead4;margin-bottom:8px}
+#walk.hi{background:rgba(6,10,18,.18);pointer-events:none}
+#walk.hi .wcard{pointer-events:auto}
+.walkHi{outline:3px solid #fbbf24!important;outline-offset:2px;border-radius:10px;animation:walkPulse 1.2s ease-in-out infinite;position:relative;z-index:70}
+@keyframes walkPulse{50%{outline-color:#fde68a;box-shadow:0 0 18px #fbbf2480}}
+#walk .dots{display:flex;gap:6px;margin:0 0 12px}
+#walk .dot{width:24px;height:4px;border-radius:2px;background:#263449}
+#walk .dot.on{background:#2dd4bf}
+#walk .wrow,#keys .wrow{display:flex;gap:8px}
+#keys .krow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1c2740;font-size:13.5px}
+#keys .krow:last-of-type{border-bottom:0}
+#keys kbd{background:#0b1220;border:1px solid #2b4a6e;border-radius:6px;padding:2px 7px;font-family:inherit;font-size:12px;color:#eef3fb;white-space:nowrap}
+.lay .lk{opacity:.75}
+.lay .nm{cursor:text}
+#optsMore{display:contents}#btnMore{display:none}
+@media (max-width:520px){#btnKeys{display:none}
+ #btnMore{display:inline-block}#options:not(.more) #optsMore{display:none}#btnMore[aria-expanded=true]{border-color:#14b8a6;color:#5eead4}
+ #rail button{flex:1 1 0;min-width:0;padding-inline:2px}
+ #options,nav#tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}}
+</style>
+</head>
+<body>
+<header>
+  <a href="./studio.html" aria-label="رجوع للاستوديو">‹</a>
+  <h1>استوديو 3D</h1>
+  <button class="pill" id="btnUndo" title="تراجع">↶</button>
+  <button class="pill" id="btnRedo" title="إعادة">↷</button>
+  <button class="pill" id="btnHelp" title="دليل سريع">؟</button>
+  <button class="pill" id="btnKeys" title="اختصارات الكيبورد">⌨</button>
+  <button class="pill" id="btnSave">حفظ</button>
+</header>
+<div id="walk">
+  <div class="wcard">
+    <div class="wstep" id="walkStep"></div>
+    <div class="dots" id="walkDots"></div>
+    <h3 id="walkTitle"></h3>
+    <p id="walkText"></p>
+    <div class="wrow">
+      <button class="b g" id="walkNext" style="margin:0">التالي</button>
+      <button class="b" id="walkSkip" style="margin:0">تخطي</button>
+    </div>
+  </div>
+</div>
+<div id="keys">
+  <div class="wcard">
+    <div class="wstep">لوحة الاختصارات</div>
+    <h3>اختصارات الكيبورد</h3>
+    <div id="keysList"></div>
+    <div class="wrow" style="margin-top:12px">
+      <button class="b g" id="keysClose" style="margin:0">تمام</button>
+    </div>
+  </div>
+</div>
+<div id="viewwrap">
+  <canvas id="cv"></canvas>
+  <div id="hud"><span id="hudTri"></span><span id="hudMode"></span></div>
+  <div id="emptyHint" role="status"><b>المشهد فارغ</b><span>أضف شكلًا من الشريط العلوي، أو ابدأ بقالب جاهز.</span>
+    <div><button class="b" id="ehBox">+ مكعب</button><button class="b g" id="ehRoom">غرفة جاهزة</button></div></div>
+  <div id="glmsg"></div>
+</div>
+<div id="options">
+  <span class="tname">أداة</span>
+  <button id="btnMore" aria-expanded="false" aria-controls="optsMore" aria-label="المزيد من الخيارات">⚙ المزيد</button>
+  <button id="btnFrame">تركيز</button>
+  <button id="btnFrameAll" aria-label="اعرض كل المشهد">كل المشهد</button>
+  <button id="btnResetView" aria-label="إعادة الزاوية الافتراضية">إعادة الزاوية</button>
+  <button id="btnQuickPng" aria-label="حفظ كصورة PNG">📷 حفظ كصورة</button>
+  <button id="btnQuickVideo" aria-label="تصدير فيديو بضغطة">🎬 فيديو</button>
+  <span class="sep"></span>
+  <button data-tool="select" class="on">تحديد</button>
+  <button data-tool="move">نقل</button>
+  <button data-tool="rotate">دوران</button>
+  <button data-tool="scale">تكبير</button>
+  <span class="sep"></span>
+  <span id="optsMore">
+  <button id="btnMulti">تحديد متعدد</button>
+  <button id="btnFast">تظليل سريع</button>
+  <button id="btnGrid" class="on">الشبكة</button>
+  <button id="btnSnap">التصاق الشبكة</button>
+  </span>
+</div>
+<div id="side">
+<div id="rail">
+  <button data-add="box"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>مكعب</button>
+  <button data-add="sphere"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/></svg>كرة</button>
+  <button data-add="cylinder"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/></svg>أسطوانة</button>
+  <button data-add="plane"><svg viewBox="0 0 24 24"><path d="M4 16l8-4 8 4-8 4z"/><path d="M4 12l8-4 8 4"/></svg>مستوٍ</button>
+  <button data-add="grp"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M7 8.6v6.4h5.4M12 6h5v8.4"/></svg>مجموعة</button>
+  <button id="btnDel"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M8 7l1 13h6l1-13"/></svg>حذف المحدد</button>
+</div>
 
+<nav id="tabs">
+  <button data-tab="objs" class="on">الأجسام</button>
+  <button data-tab="props">الخصائص</button>
+  <button data-tab="mat">الخامة</button>
+  <button data-tab="gen">كود</button>
+  <button data-tab="anim">تحريك</button>
+  <button data-tab="edit">تحرير</button>
+  <button data-tab="light">إضاءة</button>
+  <button data-tab="file">ملف</button>
+</nav>
+<section class="panel on" id="p-objs"><div id="tree"></div>
+  <div class="card">
+    <label>نسخ ومرايا</label>
+    <div class="row">
+      <button class="b g" id="btnDup" style="margin:0">نسخة</button>
+      <button class="b g" id="btnMirX" style="margin:0">مرآة س</button>
+      <button class="b g" id="btnMirZ" style="margin:0">مرآة ع</button>
+    </div>
+    <label>مصفوفة</label>
+    <div class="row">
+      <div><label>العدد</label><input type="number" id="arrN" min="2" max="12" step="1" value="3"></div>
+      <div><label>التباعد</label><input type="number" id="arrGap" min="0.1" step="0.1" value="1.5"></div>
+      <div><label>الاتجاه</label><select id="arrAxis"><option value="0">س</option><option value="1">ص</option><option value="2">ع</option></select></div>
+    </div>
+    <button class="b g" id="btnArr">إنشاء مصفوفة</button>
+  </div>
+  <div class="card" id="measureCard">
+    <label>القياس</label>
+    <div id="measureOut" role="status" aria-live="polite" style="font-size:13px;line-height:1.9;color:#c7d3e3">حدّد جسمًا لترى حجمه.</div>
+    <button class="b g" id="msMulti" aria-label="تشغيل أو إيقاف التحديد المتعدد" style="margin:6px 0 0">تحديد متعدد: متوقف</button>
+  </div>
+  <div class="card" id="alignCard">
+    <label>محاذاة وأرضية</label>
+    <div class="row"><label for="snapStep" style="margin:0">خطوة الالتصاق</label>
+      <select id="snapStep" aria-label="خطوة الالتصاق"><option value="0.1">٠٫١</option><option value="0.25">٠٫٢٥</option><option value="0.5" selected>٠٫٥</option><option value="1">١</option></select>
+      <select id="snapAng" aria-label="خطوة زاوية الالتصاق"><option value="5">٥°</option><option value="15" selected>١٥°</option><option value="45">٤٥°</option><option value="90">٩٠°</option></select></div>
+    <div class="row">
+      <button class="b g" id="alFloor" style="margin:0">على الأرض</button>
+      <button class="b g" id="alCenter" style="margin:0">توسيط المشهد</button>
+    </div>
+    <div class="row">
+      <div><label>المحور</label><select id="alAxis"><option value="0">س</option><option value="1">ص</option><option value="2">ع</option></select></div>
+      <div><label>الحافة</label><select id="alMode"><option value="min">الأدنى</option><option value="mid">الوسط</option><option value="max">الأقصى</option></select></div>
+    </div>
+    <div class="row">
+      <button class="b g" id="alGo" style="margin:0">حاذِ المحدد</button>
+      <button class="b g" id="alDist" style="margin:0">وزّع بالتساوي</button>
+    </div>
+    <button class="b g" id="alMulti" aria-label="تشغيل أو إيقاف التحديد المتعدد" style="margin:6px 0 0">تحديد متعدد: متوقف</button>
+    <p class="note" style="margin:6px 0 0">للمحاذاة والتوزيع شغّل «تحديد متعدد» ثم حدّد جسمين أو أكثر من القائمة.</p>
+  </div>
+  <p class="note">اضغط على جسم لتحديده. زر العين يخفيه أو يظهره.</p></section>
+<section class="panel" id="p-props">
+  <div class="card">
+    <label>الاسم</label><input type="text" id="prName">
+    <div class="row">
+      <div><label>موضع س</label><input type="number" step="0.1" id="prPX"></div>
+      <div><label>موضع ص</label><input type="number" step="0.1" id="prPY"></div>
+      <div><label>موضع ع</label><input type="number" step="0.1" id="prPZ"></div>
+    </div>
+    <div class="row">
+      <div><label>دوران س°</label><input type="number" step="5" id="prRX"></div>
+      <div><label>دوران ص°</label><input type="number" step="5" id="prRY"></div>
+      <div><label>دوران ع°</label><input type="number" step="5" id="prRZ"></div>
+    </div>
+    <div class="row">
+      <div><label>مقياس س</label><input type="number" step="0.1" min="0.01" id="prSX"></div>
+      <div><label>مقياس ص</label><input type="number" step="0.1" min="0.01" id="prSY"></div>
+      <div><label>مقياس ع</label><input type="number" step="0.1" min="0.01" id="prSZ"></div>
+    </div>
+    <label style="margin-top:8px">الأب (يتحرك الابن معه — إحداثيات الابن تصبح نسبية له)</label>
+    <select id="prParent"><option value="">بلا أب</option></select>
+  </div>
+  <p class="note" id="prNone">حدّد جسمًا من قائمة الأجسام أو من نافذة العرض لتعديل أرقامه بدقة.</p>
+</section>
+<section class="panel" id="p-mat">
+  <div class="card">
+    <label>اللون</label><input type="color" id="mtColor" value="#4f8fdd">
+    <label>معدنية <span id="mtMetalV"></span></label><input type="range" id="mtMetal" min="0" max="100" value="10">
+    <label>خشونة <span id="mtRoughV"></span></label><input type="range" id="mtRough" min="0" max="100" value="55">
+    <label>توهّج (إضاءة ذاتية) <span id="mtEmisV"></span></label><input type="range" id="mtEmis" min="0" max="100" value="0">
+    <label>شفافية الجسم <span id="mtAlphaV"></span></label><input type="range" id="mtAlpha" min="5" max="100" value="100">
+    <label>نمط سطح (مولّد داخل المتصفح)</label>
+    <select id="mtPat"><option value="">بلا نمط</option><option value="checker">مربعات (شطرنج)</option><option value="stripes">خطوط</option><option value="noise">حبيبات</option><option value="brick">طوب</option><option value="wood">خشب</option><option value="tiles">بلاط</option></select>
+    <label>قوالب جاهزة</label>
+    <div class="row" id="mtPresets">
+      <button class="b g" data-mp="shiny" style="margin:0">معدن مصقول</button>
+      <button class="b g" data-mp="satin" style="margin:0">معدن مطفي</button>
+      <button class="b g" data-mp="plastic" style="margin:0">بلاستيك</button>
+      <button class="b g" data-mp="rubber" style="margin:0">مطاط</button>
+      <button class="b g" data-mp="ceramic" style="margin:0">سيراميك</button>
+      <button class="b g" data-mp="glass" style="margin:0">زجاج</button>
+      <button class="b g" data-mp="glow" style="margin:0">مضيء</button>
+    </div>
+  </div>
+  <p class="note">المعدنية العالية مع الخشونة المنخفضة تعطي مظهرًا معدنيًا لامعًا. «تظليل سريع» أخف على الهواتف القديمة.</p>
+</section>
+<section class="panel" id="p-edit">
+  <div class="card">
+    <button class="b" id="btnEditToggle">تحرير الشبكة</button>
+    <div class="row" id="edModes" style="display:none">
+      <button class="b g" data-em="face" style="margin:0">وجوه</button>
+      <button class="b g" data-em="vert" style="margin:0">رؤوس</button>
+    </div>
+    <div id="edOps" style="display:none">
+      <label>المقدار <span id="edAmtV"></span></label><input type="range" id="edAmt" min="5" max="100" value="40">
+      <div class="row"><button class="b" id="btnExtrude" style="margin:0">بثق</button>
+      <button class="b g" id="btnInset" style="margin:0">إدخال</button></div>
+    </div>
+  </div>
+  <p class="note">في وضع الوجوه: المس أي مثلث لتحديده، والمسه مرة أخرى لإلغاء تحديده، ثم بثق أو إدخال. في وضع الرؤوس: المس نقطة قريبة من رأس ثم اسحبه. التحرير يحوّل الشكل إلى شبكة مسطحة التظليل قابلة للتعديل.</p>
+</section>
+<section class="panel" id="p-gen">
+  <div class="card">
+    <label>كود النموذج (لغة نور البسيطة — بلا eval وبلا وصول للشبكة)</label>
+    <textarea id="genCode" dir="ltr" spellcheck="false" style="width:100%;min-height:150px;padding:10px;border-radius:8px;border:1px solid #263449;background:#0b1220;color:#e6edf7;font-family:monospace;font-size:13px;line-height:1.6;resize:vertical"># name: برج ملتف
+param floors = 8 1..24
+param twist = 12 0..45
+repeat i from 0 to floors-1:
+  box at (0, i*0.55, 0) size (1.4 - i*0.04, 0.5, 1.4 - i*0.04) rotate (0, i*twist, 0) color #4f8fdd
+end</textarea>
+    <div class="row">
+      <button class="b" id="btnGenRun" style="margin:0">تشغيل ومعاينة</button>
+      <select id="genEx" style="flex:1 1 120px"><option value="">أمثلة جاهزة…</option></select>
+    </div>
+    <div id="genParams"></div>
+    <p class="note" id="genErr" style="color:#f3b1b1"></p>
+  </div>
+  <div class="card" id="genLib">
+    <label>مكتبة النماذج (١٠ مجسمات جاهزة)</label>
+    <p class="note" style="margin:0 0 8px">اضغط لإضافة نموذج جديد بمنزلقات تعدّل حجمه وشكله. كلها كود بسيط تقدر تعدّله.</p>
+    <div id="libGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px"></div>
+  </div>
+  <div class="card" id="genHelp">
+    <label>مساعدة وأمثلة جاهزة للإدراج</label>
+    <div id="genHelpList"></div>
+    <label style="margin-top:10px">من الكود إلى حركة</label>
+    <p class="note" style="margin:0 0 8px">النموذج المُولّد جسم مثل أي جسم: شغّل الكود ثم أضف مفاتيح في تبويب تحريك. الزر يبني نموذج زهرة ويضيف له مفتاحي دوران كامل خلال ٤ ثوانٍ.</p>
+    <button class="b g" id="btnGenAnim" style="margin:0">جرّبها: زهرة تدور بالمفاتيح</button>
+  </div>
+  <p class="note">الأوامر: param (منزلق), let, repeat i from A to B: … end (يدعم التداخل)، group at …: … end (يجمع أشكاله في جسم ابن يتحرك مع النموذج)، والأشكال box / sphere / cylinder / plane مع at و size و radius و height و rotate (بالدرجات) و color (لون لكل شكل). الدوال: sin cos tan sqrt abs floor ceil round min max pow والثوابت pi و e. السكربت يتنفذ في مفسّر خاص بنا — لا يصل للشبكة ولا للصفحة.</p>
+</section>
+<section class="panel" id="p-anim">
+  <div class="card">
+    <div class="row">
+      <button class="b" id="btnPlay" style="margin:0">▶ تشغيل</button>
+      <button class="b g" id="btnKey" style="margin:0">＋ مفتاح</button>
+    </div>
+    <label>الزمن <span id="anT">0.00</span> / <span id="anDurV">4</span> ث</label>
+    <input type="range" id="anSeek" min="0" max="1000" value="0">
+    <div class="row">
+      <div><label>المدة (ث)</label><input type="number" id="anDur" min="1" max="60" step="0.5" value="4"></div>
+      <div><label>الاستيفاء</label><select id="anEase"><option value="smooth">ناعم (دخول وخروج)</option><option value="linear">خطي</option><option value="easein">تسارع (دخول)</option><option value="easeout">تباطؤ (خروج)</option></select></div>
+      <div><label>&nbsp;</label><button class="b g" id="anLoop" style="margin:0">تكرار ✓</button></div>
+    </div>
+    <div id="tl" style="direction:ltr;position:relative;margin:10px 0 4px;touch-action:none;user-select:none">
+      <div style="font-size:11px;color:#7e8da3;direction:rtl;text-align:right">الخط الزمني: اسحب المفتاح لتغيير زمنه، المس الشريط للانتقال</div>
+      <div class="tlrow" id="tlObj" data-row="obj" style="position:relative;height:34px;margin-top:4px;background:#0b1220;border:1px solid #263449;border-radius:8px"></div>
+      <div class="tlrow" id="tlCam" data-row="cam" style="position:relative;height:34px;margin-top:4px;background:#0b1220;border:1px solid #263449;border-radius:8px"></div>
+      <div id="tlHead" style="position:absolute;top:18px;bottom:0;width:2px;background:#2ee6c5;pointer-events:none;left:0"></div>
+    </div>
+    <div id="keyList"></div>
+  </div>
+  <div class="card" id="camCard">
+    <label>الكاميرا</label>
+    <div class="row">
+      <button class="b" id="camSave" style="margin:0">حفظ الزاوية</button>
+      <button class="b g" id="camKey" style="margin:0">＋ مفتاح كاميرا</button>
+    </div>
+    <div id="camViews"></div>
+    <div class="row">
+      <button class="b g" id="camFollow" style="margin:0">تتبع المسار ✓</button>
+      <button class="b g" id="camClear" style="margin:0">مسح المسار</button>
+    </div>
+    <div class="note" id="camTrackInfo"></div>
+    <div id="camKeys"></div>
+  </div>
+  <div class="card" id="animPresetCard">
+    <label>حركات سريعة للجسم المحدد</label>
+    <p class="note" style="margin:0 0 8px">حدّد جسمًا ثم اضغط حركة: تتحول لمفاتيح على الخط الزمني تقدر تعدّلها.</p>
+    <div id="animPresets" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+  </div>
+  <div class="card" id="poseLib">
+    <label>مكتبة حركات جاهزة</label>
+    <div id="poseList"></div>
+  </div>
+  <div class="card">
+    <button class="b" id="btnWebM">تصدير فيديو WebM</button>
+    <div class="row">
+      <div><label>جودة الفيديو</label>
+        <select id="webmQ"><option value="">حجم الشاشة</option><option value="720">720p</option><option value="1080">1080p</option></select></div>
+      <div><label>&nbsp;</label><button class="b g" id="webmTurn" style="margin:0">قرص دوّار</button></div>
+    </div>
+    <p class="note" id="webmNote">يُصدّر المشهد متحركًا من نفس نافذة العرض، بدون رفع أي شيء. «قرص دوّار» يدير الكاميرا دورة كاملة أثناء الفيديو.</p>
+  </div>
+  <p class="note">حدّد جسمًا، حرّك الزمن، غيّر موضعه أو دورانه أو مقياسه، ثم اضغط «＋ مفتاح». كرر لبناء الحركة.</p>
+</section>
+<section class="panel" id="p-light">
+  <div class="card">
+    <label>أضواء المشهد (٣ كحد أقصى)</label>
+    <div id="lightList"></div>
+    <div class="row">
+      <button class="b g" id="btnAddDir" style="margin:0">+ ضوء اتجاهي</button>
+      <button class="b g" id="btnAddPoint" style="margin:0">+ ضوء نقطي</button>
+      <button class="b g" id="btnAddSpot" style="margin:0">+ كشّاف</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="b g" id="btnShadow" aria-label="ظل اتجاهي" style="margin:0">ظل اتجاهي</button>
+    </div>
+    <label>نعومة الظل <span id="shSoftV"></span></label><input type="range" id="shSoft" aria-label="نعومة الظل" min="5" max="25" value="10">
+    <p class="note">الاتجاهي يضيء كل المشهد بنفس الشدة كالشمس. النقطي يضعف مع المسافة، ومناسب للمصابيح داخل المشهد. «ظل اتجاهي» يضيف ظلًا ناعمًا من أول ضوء اتجاهي — أغلقه على الأجهزة القديمة.</p>
+  </div>
+  <div class="card">
+    <label>الخلفية والأرضية</label>
+    <div class="row">
+      <div><label>خلفية المشهد</label><input type="color" id="bgCol" value="#070c15"></div>
+      <div><label>لون الأرضية</label><input type="color" id="groundCol" value="#04070d"></div>
+      <div><label>&nbsp;</label><button class="b g" id="btnGround" style="margin:0">الأرضية</button></div>
+    </div>
+    <p class="note">الأرضية سطح كبير عند مستوى الصفر يستقبل الضوء والظل الاتجاهي، وتقدر تخفيها.</p>
+  </div>
+</section>
+<section class="panel" id="p-file">
+  <div class="card" id="tplCard">
+    <label>قوالب مشاهد جاهزة</label>
+    <p class="note" style="margin:0 0 8px">اضغط قالبًا ليحلّ محل المشهد الحالي (تقدر تتراجع).</p>
+    <div id="tplGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
+  </div>
+  <div class="card">
+    <button class="b" id="btnSave2">حفظ المشروع على الجهاز</button>
+    <button class="b g" id="btnExportProj">تصدير ملف .noor3d</button>
+    <button class="b g" id="btnShareProj">مشاركة ملف المشروع</button>
+    <button class="b g" id="btnImportProj">استيراد ملف .noor3d</button>
+    <input type="file" id="fileImp" accept=".noor3d,.json" hidden>
+    <button class="b g" id="btnPNG">تصدير صورة PNG</button>
+    <button class="b g" id="btnGLB">تصدير مجسم GLB</button>
+    <button class="b g" id="btnOBJ">تصدير مجسم OBJ</button>
+    <button class="b g" id="btnImportOBJ">استيراد مجسم OBJ</button>
+    <input type="file" id="fileOBJ" accept=".obj" hidden>
+    <button class="b g" id="btnWebM2">تصدير فيديو WebM</button>
+    <button class="b r" id="btnReset">مشهد جديد</button>
+  </div>
+  <p class="note">كل شيء يعمل على جهازك: لا يُرفع أي ملف أو مشهد إلى أي خادم.</p>
+</section>
+</div>
+<script src="3d-studio.js"></script>
+</body>
+  </html>
