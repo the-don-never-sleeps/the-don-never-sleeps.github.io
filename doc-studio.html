@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>مستند نور — محرر نصوص</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080d17;--bg2:#0b1220;--card:#101a2b;--line:#1c2740;--ink:#eef3fb;--muted:#93a4bd;--teal:#14b8a6;--teal-ink:#052e2b;--amber:#f59e0b}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;display:flex;flex-direction:column;min-height:100%}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--teal);color:#fff}
+header h1{margin:0;font-size:15px;font-weight:bold;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}
+.pill{border:0;border-radius:999px;background:var(--bg);color:var(--ink);padding:8px 12px;font-size:13px;font-family:inherit;cursor:pointer}
+#bar{position:sticky;top:41px;z-index:29;display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:var(--bg2);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}
+#bar button{flex:0 0 auto;min-width:38px;min-height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:4px 10px;font-size:14px;font-family:inherit;cursor:pointer}
+#bar button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+#bar .sep{flex:0 0 auto;width:1px;background:var(--line);margin:4px 2px}
+#styles{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+#styles button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:8px;padding:5px 10px;font-family:inherit;cursor:pointer}
+#styles button[data-style="h1"]{font-size:17px;font-weight:bold}
+#styles button[data-style="h2"]{font-size:15px;font-weight:bold}
+#styles button[data-style="h3"]{font-size:14px;font-weight:bold}
+#styles button[data-style="quote"]{font-style:italic;color:var(--muted)}
+#findbar{display:none;gap:6px;padding:7px 10px;background:var(--bg2);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#findbar.on{display:flex}
+#findbar input{flex:1 1 130px;min-width:0;min-height:34px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:5px 9px;font-family:inherit}
+#findbar .pill{flex:0 0 auto}
+#findbar #hits{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:560px){
+  #findbar{gap:5px;padding:6px 8px}
+  #findbar input{flex:1 1 100%}
+  #findbar .pill{flex:1 1 auto;padding:5px 6px;font-size:12.5px}
+  #findbar #hits{flex:1 1 100%;min-width:0}
+}
+#hits{font-size:12.5px;color:var(--muted);min-width:70px}
+#wrap{flex:1;padding:12px;background:#0a1120;overflow:auto}
+#page{width:100%;max-width:794px;margin:0 auto;background:#fff;color:#111827;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:34px 26px;min-height:60vh}
+#doc{outline:none;direction:rtl;text-align:right;font-size:16px;line-height:1.9;min-height:50vh}
+#doc:empty:before{content:'اكتب هنا…';color:#9ca3af}
+#doc h1{font-size:26px;margin:14px 0 8px;line-height:1.4}
+#doc h2{font-size:21px;margin:12px 0 6px}
+#doc h3{font-size:18px;margin:10px 0 5px}
+#doc h1.ctitle{text-align:center;font-size:24px;letter-spacing:.3px;margin:4px 0 4px;padding-bottom:10px;border-bottom:2px solid #111827}
+#doc p.csub{text-align:center;color:#4b5563;font-size:12.5px;margin:0 0 14px}
+#doc .rule{height:1px;background:#111827;margin:14px 0}
+#doc table.meta,#doc table.parties,#doc table.sig,#doc table.letterhead,#doc table.totals{border:none;font-size:13.5px;margin:10px 0}
+#doc table.meta td,#doc table.parties td,#doc table.sig td,#doc table.letterhead td,#doc table.totals td{border:none;padding:4px 6px;vertical-align:top}
+#doc table.meta .k,#doc table.parties .k,#doc table.totals .k{color:#374151;font-weight:bold;white-space:nowrap;width:34%}
+#doc table.parties{background:#f8fafc;border:1px solid #e2e8f0!important;border-radius:6px;padding:2px}
+#doc table.parties th{border:none;text-align:right;color:#0f766e;font-size:12.5px;padding:6px}
+#doc table.totals{margin-right:auto;width:62%}
+#doc table.totals tr.grand td{border-top:2px solid #111827;font-weight:bold;font-size:15px}
+#doc table.items th{background:#0f766e;color:#fff;border-color:#0f766e}
+#doc table.letterhead{margin-bottom:2px}
+#doc table.letterhead .ref{text-align:left;font-size:12.5px;color:#4b5563}
+#doc .sigline{display:block;height:30px;border-bottom:1px dotted #6b7280;margin:6px 0 2px}
+#doc .sigcap{display:block;font-size:11.5px;color:#6b7280;margin-bottom:4px}
+#doc h2.clause{font-size:15.5px;margin:16px 0 4px;padding-right:9px;border-right:3px solid #0f766e}
+#doc .clause-num{color:#0f766e}
+#doc h2.subject{margin:12px 0 6px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#doc p.lead{margin:0 0 9px}
+#doc blockquote{margin:10px 0;padding:6px 12px;border-right:3px solid var(--teal);color:#374151;font-style:italic}
+#doc table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+#doc td,#doc th{border:1px solid #cbd5e1;padding:6px 8px;min-width:60px}
+#doc img{max-width:100%;height:auto;border-radius:4px}
+#doc ul,#doc ol{padding-right:22px}
+#status{display:flex;gap:10px;align-items:center;padding:7px 12px;background:var(--bg2);border-top:1px solid var(--line);font-size:12px;color:var(--muted);position:sticky;bottom:0;z-index:28}
+#status b{color:var(--ink);font-weight:normal;font-variant-numeric:tabular-nums}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:none;align-items:flex-end}
+#sheet.on{display:flex}
+#tplSheet,#hfSheet{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.5);display:none;align-items:flex-end}
+#tplSheet.on,#hfSheet.on{display:flex}
+#tplSheet .box,#hfSheet .box{width:100%;max-height:72vh;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;padding:14px 14px 22px;color:var(--ink)}
+#aiSheet{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.5);display:none;align-items:flex-end}
+#aiSheet.on{display:flex}
+#aiSheet .box{width:100%;max-height:80vh;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;padding:14px 14px 22px;color:var(--ink)}
+#sheet .box{width:100%;max-height:72vh;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;padding:14px 14px 22px;color:var(--ink)}
+#sheet h2{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:normal}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+select,input[type=number],input[type=text],input[type=color]{min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:5px 9px;font-family:inherit;font-size:13.5px}
+input[type=color]{width:46px;padding:2px}
+#selftest{padding:12px;font-size:13px;color:#5eead4;background:#111a2b;white-space:pre-wrap;direction:ltr;text-align:left}
+/* v3.33.80: template fill-in fields (amber until the person types over them) */
+.nf{background:#fef3c7;border-bottom:1px dashed #d97706;padding:0 3px;border-radius:3px;color:#7c2d12}
+.nf:focus{background:#fde68a;outline:none}
+.toc{list-style:none;padding-inline-start:0;margin:6px 0}
+.toc li{margin:4px 0;display:flex;gap:8px;align-items:baseline}
+.toc li .dots{flex:1;border-bottom:1px dotted #94a3b8;transform:translateY(-4px)}
+.toc li.h3{padding-inline-start:18px;font-size:.95em}
+#page .page-hdr,#page .page-ftr{display:none}
+@media print{
+  #page .page-hdr{display:block;position:fixed;top:0;inset-inline:0;text-align:center;font-size:11pt;color:#475569}
+  #page .page-ftr{display:block;position:fixed;bottom:0;inset-inline:0;text-align:center;font-size:11pt;color:#475569}
+  .nf{background:none;border:0;color:inherit}
+
+  header,#bar,#styles,#findbar,#status,#sheet{display:none!important}
+  body{background:#fff}
+  #wrap{padding:0;background:#fff;overflow:visible}
+  #page{box-shadow:none;border-radius:0;max-width:none;padding:0;min-height:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="./studio.html" aria-label="رجوع">›</a>
+  <h1 id="title">مستند بدون عنوان</h1>
+  <button class="pill" id="btnSave">حفظ</button>
+  <button class="pill" id="btnExport">تصدير</button>
+</header>
+
+<div id="bar">
+  <button data-cmd="bold" title="عريض"><b>B</b></button>
+  <button data-cmd="italic" title="مائل"><i>I</i></button>
+  <button data-cmd="underline" title="تحته خط"><u>U</u></button>
+  <button data-cmd="strikeThrough" title="يتوسطه خط"><s>S</s></button>
+  <span class="sep"></span>
+  <button data-cmd="justifyRight" title="محاذاة يمين">≡</button>
+  <button data-cmd="justifyCenter" title="توسيط">⁝</button>
+  <button data-cmd="justifyLeft" title="محاذاة يسار">≣</button>
+  <button data-cmd="justifyFull" title="ضبط">☰</button>
+  <span class="sep"></span>
+  <button data-cmd="insertUnorderedList" title="قائمة نقطية">•</button>
+  <button data-cmd="insertOrderedList" title="قائمة مرقمة">1.</button>
+  <button id="btnDir" title="اتجاه الفقرة">RTL</button>
+  <span class="sep"></span>
+  <button id="btnMore">المزيد ⋯</button>
+  <button id="btnFind">بحث</button>
+  <button id="btnAi" style="border-color:var(--teal);color:#5eead4">أنشئ بالذكاء ✦</button>
+  <button id="btnUndo" title="تراجع">↶</button>
+  <button id="btnRedo" title="إعادة">↷</button>
+</div>
+
+<div id="styles">
+  <button data-style="p">نص عادي</button>
+  <button data-style="h1">عنوان 1</button>
+  <button data-style="h2">عنوان 2</button>
+  <button data-style="h3">عنوان 3</button>
+  <button data-style="quote">اقتباس</button>
+  <span class="sep"></span>
+  <button id="btnTpl">قوالب</button>
+  <button id="btnToc">فهرس</button>
+  <button id="btnHf">ترويسة</button>
+</div>
+
+<div id="findbar">
+  <input id="qFind" type="text" placeholder="ابحث في المستند…">
+  <button class="pill" id="btnFindGo">بحث</button>
+  <button class="pill" id="btnFindNext">التالي</button>
+  <input id="qRepl" type="text" placeholder="استبدل بـ…">
+  <button class="pill" id="btnReplAll">استبدال الكل</button>
+  <span id="hits">—</span>
+</div>
+
+<div id="wrap"><div id="page"><div class="page-hdr" id="pageHdr"></div><div id="doc" contenteditable="true" spellcheck="false"></div><div class="page-ftr" id="pageFtr"></div></div></div>
+
+<div id="status">
+  <span>كلمات: <b id="words">0</b></span>
+  <span>صفحات: <b id="pages">1</b></span>
+  <span>حفظ: <b id="saved">—</b></span>
+  <span style="flex:1"></span>
+  <span id="dirInfo">RTL</span>
+</div>
+
+<div id="tplSheet" class="sheetwrap"><div class="box"></div></div>
+<div id="hfSheet" class="sheetwrap"><div class="box"></div></div>
+<div id="sheet"><div class="box">
+  <h2>خيارات النص</h2>
+  <div class="row">
+    <label>الخط <select id="fFont">
+      <option value="Tahoma, Arial">Tahoma</option>
+      <option value="'Noto Naskh Arabic', Tahoma">نسخ</option>
+      <option value="Arial, Helvetica">Arial</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Courier New', monospace">Courier</option>
+    </select></label>
+    <label>الحجم <input id="fSize" type="number" min="8" max="72" value="16" style="width:76px"></label>
+    <label>اللون <input id="fColor" type="color" value="#111827"></label>
+    <label>تظليل <input id="fHl" type="color" value="#fef08a"></label>
+  </div>
+  <div class="row">
+    <button class="pill" id="fApply">تطبيق على التحديد</button>
+    <button class="pill" id="fClear">إزالة التنسيق</button>
+  </div>
+  <h2 style="margin-top:14px">إدراج</h2>
+  <div class="row">
+    <button class="pill" id="insTable">جدول 3×3</button>
+    <button class="pill" id="insImage">صورة</button>
+    <button class="pill" id="insLink">رابط</button>
+    <button class="pill" id="insRule">فاصل</button>
+  </div>
+  <h2 style="margin-top:14px">المستند</h2>
+  <div class="row">
+    <label>العنوان <input id="fTitle" type="text" style="width:180px"></label>
+  </div>
+  <div class="row">
+    <button class="pill" id="btnVersions">النسخ المحفوظة</button>
+    <button class="pill" id="btnNew">مستند جديد</button>
+  </div>
+</div></div>
+
+<div id="aiSheet"><div class="box">
+  <h2>اكتب فكرتك، ونور يرتبها لك</h2>
+  <textarea id="aiText" rows="6" placeholder="مثال: عقد إيجار شقة في الإسكندرية، البند الأول مدة سنة، الثاني الإيجار 3000 جنيه شهريًا، الثالث الصيانة على المستأجر" style="width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px;font-family:inherit;font-size:14px;line-height:1.8"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="pill" id="aiBuild" style="background:var(--teal);color:var(--teal-ink)">أنشئ المستند</button>
+    <button class="pill" id="aiCancel">إلغاء</button>
+    <span id="aiInfo" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+</div></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<script src="./vendor/jszip.min.js"></script>
+<script>/* v3.33.77: the studio AI button now has a real, public, rate-limited
+gateway route. It answers {html} only; the local formatter stays the default. */
+window.NOOR_AI_URL = 'https://noor-gw.abodpes7.workers.dev/v1/noor-ai';
+</script>
+<script>window.NOOR_TOOL = "doc";</script>
+<script src="./noor-account.js"></script>
+<script src="./foundation.js"></script>
+<script>
+(function(){
+'use strict';
+var doc = document.getElementById('doc');
+var KEY = 'doc:main';
+var auto = null, lastHtml = '';
+
+function el(id){ return document.getElementById(id); }
+function toast(m){ try { NoorUI.toast(m); } catch(e){} }
+
+/* ---------- document model helpers ---------- */
+function cleanHtml(){
+  var clone = doc.cloneNode(true);
+  clone.querySelectorAll('[data-hl]').forEach(function(n){ n.removeAttribute('data-hl'); });
+  return clone.innerHTML;
+}
+function wordCount(){
+  var t = (doc.innerText || '').replace(/\u00a0/g, ' ').trim();
+  if(!t) return 0;
+  return t.split(/\s+/).length;
+}
+function pageCount(){
+  var page = el('page');
+  return Math.max(1, Math.ceil((doc.scrollHeight || 1) / Math.max(1, page.clientHeight - 68)));
+}
+function refreshStatus(){
+  el('words').textContent = wordCount();
+  el('pages').textContent = pageCount();
+}
+
+/* ---------- selection-preserving formatting ---------- */
+function focusDoc(){
+  if(document.activeElement !== doc) doc.focus();
+}
+function applyStyle(styles){
+  focusDoc();
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount || sel.isCollapsed){ toast('حدد نصًا أولًا'); return false; }
+  var range = sel.getRangeAt(0);
+  var span = document.createElement('span');
+  Object.keys(styles).forEach(function(k){ span.style[k] = styles[k]; });
+  try {
+    span.appendChild(range.extractContents());
+    range.insertNode(span);
+    sel.removeAllRanges();
+    var r2 = document.createRange();
+    r2.selectNodeContents(span);
+    sel.addRange(r2);
+  } catch(e){ return false; }
+  changed();
+  return true;
+}
+function setBlock(tag){
+  focusDoc();
+  var map = { p:'p', h1:'h1', h2:'h2', h3:'h3', quote:'blockquote' };
+  document.execCommand('formatBlock', false, map[tag] || 'p');
+  changed();
+}
+function toggleDir(){
+  focusDoc();
+  var cur = document.queryCommandState('rtl') ? 'ltr' : 'rtl';
+  document.execCommand(cur === 'rtl' ? 'rtl' : 'ltr', false, null);
+  el('dirInfo').textContent = cur.toUpperCase();
+  changed();
+}
+function insertTable(rows, cols){
+  var html = '<table>';
+  for(var r = 0; r < rows; r++){
+    html += '<tr>';
+    for(var c = 0; c < cols; c++) html += '<td><br></td>';
+    html += '</tr>';
+  }
+  html += '</table><p><br></p>';
+  focusDoc();
+  document.execCommand('insertHTML', false, html);
+  changed();
+}
+function insertImage(dataUrl, w, h){
+  var html = '<img src="' + dataUrl + '" data-w="' + (w || 400) + '" data-h="' + (h || 300) + '"><p><br></p>';
+  focusDoc();
+  document.execCommand('insertHTML', false, html);
+  changed();
+}
+
+/* ---------- find in document ---------- */
+function findCount(q){
+  var t = doc.innerText || '';
+  var needle = String(q || '').trim();
+  if(!needle) return 0;
+  var n = 0, i = 0;
+  while((i = t.toLowerCase().indexOf(needle.toLowerCase(), i)) >= 0){ n++; i += needle.length; }
+  return n;
+}
+function findNext(q){
+  if(!q) return false;
+  if(typeof window.find === 'function'){
+    try { return window.find(q, false, false, true); } catch(e){}
+  }
+  return findCount(q) > 0;
+}
+
+/* ---------- docx export ---------- */
+function esc(t){
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function hex(c){
+  var m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(String(c || ''));
+  if(!m) return null;
+  return [1, 2, 3].map(function(i){ return ('0' + parseInt(m[i], 10).toString(16)).slice(-2); }).join('').toUpperCase();
+}
+function runProps(node, inherited){
+  var st = (node.style && node.style.cssText) ? node.style : {};
+  var p = inherited || {};
+  var out = { b:p.b, i:p.i, u:p.u, strike:p.strike, sz:p.sz, color:p.color, font:p.font };
+  var tag = (node.tagName || '').toLowerCase();
+  if(tag === 'b' || tag === 'strong') out.b = true;
+  if(tag === 'i' || tag === 'em') out.i = true;
+  if(tag === 'u') out.u = true;
+  if(tag === 's' || tag === 'strike' || tag === 'del') out.strike = true;
+  if(st.fontWeight && (st.fontWeight === 'bold' || parseInt(st.fontWeight, 10) >= 600)) out.b = true;
+  if(st.fontStyle === 'italic') out.i = true;
+  if(st.textDecoration && st.textDecoration.indexOf('underline') >= 0) out.u = true;
+  if(st.fontSize){ var px = parseFloat(st.fontSize); if(px) out.sz = Math.round(px * 2); }
+  if(st.color){ var hx = hex(st.color); if(hx) out.color = hx; }
+  if(st.fontFamily) out.font = st.fontFamily;
+  return out;
+}
+function rPrXml(p){
+  var x = '';
+  if(p.b) x += '<w:b/>';
+  if(p.i) x += '<w:i/>';
+  if(p.u) x += '<w:u w:val="single"/>';
+  if(p.strike) x += '<w:strike/>';
+  if(p.color) x += '<w:color w:val="' + p.color + '"/>';
+  if(p.sz) x += '<w:sz w:val="' + p.sz + '"/><w:szCs w:val="' + p.sz + '"/>';
+  if(p.font) x += '<w:rFonts w:ascii="' + esc(p.font.split(',')[0].replace(/['"]/g, '')) + '" w:hAnsi="' + esc(p.font.split(',')[0].replace(/['"]/g, '')) + '"/>';
+  return x ? '<w:rPr>' + x + '</w:rPr>' : '';
+}
+function isRtlText(t){ return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(t || '')); }
+function nodeRtl(node){
+  if(!node || node.nodeType !== 1) return false;
+  var d = node.getAttribute ? (node.getAttribute('dir') || '') : '';
+  if(d === 'rtl') return true;
+  if(node.style && node.style.direction === 'rtl') return true;
+  return isRtlText(node.textContent || '');
+}
+function runsXml(node, inherited, skipBlocks){
+  var out = '';
+  for(var i = 0; i < node.childNodes.length; i++){
+    var n = node.childNodes[i];
+    if(n.nodeType === 3){
+      var txt = n.nodeValue;
+      if(!txt) continue;
+      var rp = rPrXml(runProps({ style:{}, tagName:'' }, inherited));
+      if(isRtlText(txt)) rp = rp ? rp.replace('</w:rPr>', '<w:rtl/></w:rPr>') : '<w:rPr><w:rtl/></w:rPr>';
+      out += '<w:r>' + rp + '<w:t xml:space="preserve">' + esc(txt) + '</w:t></w:r>';
+    } else if(n.nodeType === 1){
+      var tag = n.tagName.toLowerCase();
+      if(skipBlocks && BLOCK_TAGS[tag]) continue;   // handled as a block, not as a run
+      if(tag === 'br'){ out += '<w:r><w:br/></w:r>'; continue; }
+      if(tag === 'img'){ out += imageRunXml(n); continue; }
+      out += runsXml(n, runProps(n, inherited), skipBlocks);
+    }
+  }
+  return out;
+}
+var IMG = { n:0, rels:[] };
+function imageRunXml(img){
+  var src = img.getAttribute('src') || '';
+  var m = /^data:image\/(png|jpeg|jpg);base64,(.+)$/.exec(src);
+  if(!m) return '';
+  IMG.n++;
+  var rid = 'rId' + (IMG.n + 1);
+  var name = 'image' + IMG.n + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
+  IMG.rels.push({ id:rid, name:name, data:m[2], ext:(m[1] === 'jpeg' ? 'jpg' : m[1]) });
+  var w = parseInt(img.getAttribute('data-w') || img.naturalWidth || 400, 10);
+  var h = parseInt(img.getAttribute('data-h') || img.naturalHeight || 300, 10);
+  var cx = Math.round(w * 9525), cy = Math.round(h * 9525);
+  return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+    '<wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + IMG.n + '" name="Picture ' + IMG.n + '"/>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic><pic:nvPicPr><pic:cNvPr id="' + IMG.n + '" name="' + name + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+    '<pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+    '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm>' +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>' +
+    '</wp:inline></w:drawing></w:r>';
+}
+function alignOf(node){
+  var a = node.style ? node.style.textAlign : '';
+  if(!a) a = node.getAttribute ? (node.getAttribute('align') || '') : '';
+  if(a === 'center') return 'center';
+  if(a === 'left') return 'left';
+  if(a === 'justify') return 'both';
+  if(a === 'right') return 'right';
+  return '';
+}
+function listOf(node){
+  var tag = node.tagName ? node.tagName.toLowerCase() : '';
+  if(tag === 'ul') return 'bullet';
+  if(tag === 'ol') return 'number';
+  return null;
+}
+function paraXml(node, opts){
+  var style = '';
+  var tag = node.tagName ? node.tagName.toLowerCase() : '';
+  if(tag === 'h1') style = 'Heading1';
+  else if(tag === 'h2') style = 'Heading2';
+  else if(tag === 'h3') style = 'Heading3';
+  else if(tag === 'blockquote') style = 'Quote';
+  var jc = alignOf(node);
+  var rtl = nodeRtl(node);
+  var prefix = opts && opts.prefix ? opts.prefix : '';
+  var pPr = '';
+  if(style || jc || rtl || (opts && opts.indent)){
+    pPr = '<w:pPr>' + (style ? '<w:pStyle w:val="' + style + '"/>' : '') +
+          (opts && opts.indent ? '<w:ind w:right="' + opts.indent + '"/>' : '') +
+          (rtl ? '<w:bidi/>' : '') +
+          (jc ? '<w:jc w:val="' + jc + '"/>' : '') + '</w:pPr>';
+  }
+  var body = runsXml(node, {}, !!(opts && opts.skipBlocks));
+  if(prefix) body = '<w:r><w:t xml:space="preserve">' + esc(prefix) + '</w:t></w:r>' + body;
+  return '<w:p>' + pPr + body + '</w:p>';
+}
+function tableXml(tbl){
+  var rows = tbl.rows || [];
+  var cols = 1, r0, c0;
+  for(r0 = 0; r0 < rows.length; r0++){ c0 = (rows[r0].cells || []).length; if(c0 > cols) cols = c0; }
+  /* available width in twips: page text width, divided down for nested cells */
+  var avail = 9000, up = tbl.parentElement, guard = 0;
+  while(up && guard++ < 50){
+    if(up.tagName && /^(TD|TH)$/.test(up.tagName)){
+      var rw = up.parentElement, n = rw && rw.cells ? rw.cells.length : 1;
+      avail = Math.max(600, Math.floor(avail / Math.max(1, n)) - 200);
+    }
+    up = up.parentElement;
+  }
+  var cw = Math.max(300, Math.floor(avail / cols));
+  var rtlT = nodeRtl(tbl);
+  var x = '<w:tbl><w:tblPr>' + (rtlT ? '<w:bidiVisual/>' : '') + '<w:tblW w:w="' + (cw * cols) + '" w:type="dxa"/><w:tblBorders>' +
+    ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function(s){
+      return '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>';
+    }).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>';
+  for(var g = 0; g < cols; g++) x += '<w:gridCol w:w="' + cw + '"/>';
+  x += '</w:tblGrid>';
+  for(var r = 0; r < rows.length; r++){
+    x += '<w:tr>';
+    var cells = rows[r].cells || [];
+    for(var c = 0; c < cells.length; c++){
+      var inner = cells[c].innerHTML || '';
+      var span = (c === cells.length - 1 && cells.length < cols) ? cols - c : 1;
+      x += '<w:tc><w:tcPr><w:tcW w:w="' + (cw * span) + '" w:type="dxa"/>' + (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '') + '</w:tcPr>';
+      var cx = inner.trim() ? blocksXml(cells[c]) : '';
+      if(!cx || !/<\/w:p>$|<w:p\/>$/.test(cx)) cx += '<w:p/>';
+      x += cx;
+      x += '</w:tc>';
+    }
+    x += '</w:tr>';
+  }
+  return x + '</w:tbl>';
+}
+var BLOCK_TAGS = { p:1, h1:1, h2:1, h3:1, h4:1, h5:1, h6:1, ul:1, ol:1, table:1, div:1, section:1, figure:1, blockquote:1, hr:1, img:1, pre:1 };
+function hasBlockChild(node){
+  for(var i = 0; i < node.children.length; i++){ if(BLOCK_TAGS[node.children[i].tagName.toLowerCase()]) return true; }
+  return false;
+}
+/* v3.33.84: browsers nest lists inside paragraphs (and inside list items).
+ * Every list is walked, at any depth, and the surrounding text keeps its runs. */
+function listXml(n, level){
+  var tag = n.tagName.toLowerCase();
+  var out = '';
+  var items = [];
+  for(var i = 0; i < n.children.length; i++){ if(n.children[i].tagName.toLowerCase() === 'li') items.push(n.children[i]); }
+  var idx = 0;
+  items.forEach(function(li){
+    idx++;
+    var prefix = (tag === 'ol' ? (idx + '. ') : '• ');
+    var indent = 360 + (level || 0) * 360;
+    var inlineNodes = [], nested = [];
+    for(var k = 0; k < li.children.length; k++){
+      var ct = li.children[k].tagName.toLowerCase();
+      if(ct === 'ul' || ct === 'ol') nested.push(li.children[k]);
+      else inlineNodes.push(li.children[k]);
+    }
+    if(hasBlockChild(li)){
+      var own = runsXml(li, {}, true);
+      if(own){
+        out += '<w:p><w:pPr><w:ind w:right="' + indent + '"/>' + (nodeRtl(li) ? '<w:bidi/>' : '') + '</w:pPr>' +
+               '<w:r><w:t xml:space="preserve">' + esc(prefix) + '</w:t></w:r>' + own + '</w:p>';
+      } else {
+        out += paraXml(li, { prefix:prefix, indent:indent, skipBlocks:true });
+      }
+      for(var q = 0; q < li.children.length; q++){
+        if(li.children[q].tagName.toLowerCase() === 'p') out += paraXml(li.children[q], { indent:indent, skipBlocks:true });
+      }
+    } else {
+      out += paraXml(li, { prefix:prefix, indent:indent, skipBlocks:true });
+    }
+    nested.forEach(function(sub){ out += listXml(sub, (level || 0) + 1); });
+  });
+  return out;
+}
+function blockXml(n, opts){
+  var tag = n.tagName.toLowerCase();
+  if(tag === 'table') return tableXml(n) + '<w:p/>';
+  if(tag === 'ul' || tag === 'ol') return listXml(n, (opts && opts.level) || 0);
+  if(tag === 'img') return '<w:p>' + imageRunXml(n) + '</w:p>';
+  if(tag === 'hr') return '<w:p><w:r><w:t>—</w:t></w:r></w:p>';
+  if(tag === 'div' || tag === 'section' || tag === 'figure' || tag === 'li'){
+    if(!hasBlockChild(n)) return paraXml(n, opts || {});
+    return blocksXml(n, opts);
+  }
+  if(hasBlockChild(n)){
+    var ownRuns = runsXml(n, {}, true);
+    var head = ownRuns ? '<w:p>' + ((opts && opts.indent) ? '<w:pPr><w:ind w:right="' + opts.indent + '"/></w:pPr>' : '') + ownRuns + '</w:p>' : '';
+    return head + blocksXml(n, { level:(opts && opts.level), indent:(opts && opts.indent), skipText:true });
+  }
+  return paraXml(n, opts || {});
+}
+function blocksXml(parent, opts){
+  var out = '';
+  var kids = parent.childNodes;
+  for(var i = 0; i < kids.length; i++){
+    var n = kids[i];
+    if(n.nodeType === 3){
+      if(opts && opts.skipText) continue;
+      var t = n.nodeValue;
+      if(t && t.trim()) out += '<w:p><w:r><w:t xml:space="preserve">' + esc(t) + '</w:t></w:r></w:p>';
+      continue;
+    }
+    if(n.nodeType !== 1) continue;
+    out += blockXml(n, opts);
+  }
+  return out;
+}
+function bodyXml(){
+  IMG = { n:0, rels:[] };
+  var out = blocksXml(doc, {});
+  if(!out) out = '<w:p/>';
+  return out;
+}
+var CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+var W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+  'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+  'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
+  'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+  'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+
+function buildDocx(){
+  var zip = new JSZip();
+  // v3.33.80: real Word header/footer, and page numbers as a PAGE field so
+  // Word numbers the pages itself (the browser cannot do that on print).
+  var HF = (META.header || META.footer || META.pageNumbers) ? META : null;
+  var hfCt = HF ? ('<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' +
+                   '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>') : '';
+  zip.file('[Content_Types].xml', CT + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Default Extension="png" ContentType="image/png"/>' +
+    '<Default Extension="jpg" ContentType="image/jpeg"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    hfCt +
+    '</Types>');
+  zip.file('_rels/.rels', CT + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>');
+  var body = bodyXml();
+  var rels = '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+  var hfRefs = '';
+  if(HF){
+    var hp = function(txt){ return CT + '<w:hdr ' + W_NS + '><w:p><w:pPr><w:jc w:val="center"/><w:bidi/></w:pPr><w:r><w:t xml:space="preserve">' + esc(txt || '') + '</w:t></w:r></w:p></w:hdr>'; };
+    var fp = CT + '<w:ftr ' + W_NS + '><w:p><w:pPr><w:jc w:val="center"/><w:bidi/></w:pPr>' +
+      (HF.footer ? '<w:r><w:t xml:space="preserve">' + esc(HF.footer) + '</w:t></w:r>' : '') +
+      (HF.pageNumbers ? '<w:r><w:t xml:space="preserve">  </w:t></w:r>' +
+        '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+        '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>' +
+        '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+        '<w:r><w:t>1</w:t></w:r>' +
+        '<w:r><w:fldChar w:fldCharType="end"/></w:r>' : '') +
+      '</w:p></w:ftr>';
+    zip.file('word/header1.xml', hp(HF.header));
+    zip.file('word/footer1.xml', fp);
+    rels += '<Relationship Id="rIdH1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
+            '<Relationship Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>';
+    hfRefs = '<w:headerReference w:type="default" r:id="rIdH1"/><w:footerReference w:type="default" r:id="rIdF1"/>';
+  }
+  IMG.rels.forEach(function(r){
+    rels += '<Relationship Id="' + r.id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + r.name + '"/>';
+    zip.file('word/media/' + r.name, r.data, { base64:true });
+  });
+  zip.file('word/_rels/document.xml.rels', CT + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels + '</Relationships>');
+  zip.file('word/document.xml', CT + '<w:document ' + W_NS + '><w:body>' + body +
+    '<w:sectPr>' + hfRefs + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>' +
+    '</w:body></w:document>');
+  zip.file('word/styles.xml', CT + '<w:styles ' + W_NS + '>' +
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:rPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="52"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="42"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:pPr><w:outlvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:rPr><w:i/></w:rPr></w:style>' +
+    '</w:styles>');
+  return zip.generateAsync({ type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+/* ---------- export registry ---------- */
+NoorExport.register('docx', {
+  mime:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  build:function(){ return buildDocx(); }
+});
+NoorExport.register('html', { mime:'text/html;charset=utf-8', build:function(){
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' +
+    esc(el('title').textContent) + '</title><style>body{font:16px Tahoma,Arial;line-height:1.9;direction:rtl;text-align:right;padding:32px}table{border-collapse:collapse}td{border:1px solid #cbd5e1;padding:6px}img{max-width:100%}</style></head><body>' +
+    doc.innerHTML + '</body></html>';
+}});
+NoorExport.register('txt', { mime:'text/plain;charset=utf-8', build:function(){ return doc.innerText || ''; } });
+
+/* ---------- persistence ---------- */
+function serialize(){
+  return { title:el('title').textContent, html:doc.innerHTML, at:Date.now() };
+}
+function restore(rec){
+  if(!rec || !rec.data) return false;
+  el('title').textContent = rec.data.title || 'مستند بدون عنوان';
+  doc.innerHTML = rec.data.html || '';
+  lastHtml = doc.innerHTML;
+  refreshStatus();
+  return true;
+}
+function changed(){
+  refreshStatus();
+  if(auto) auto.touch();
+}
+/* ---------- inline autoformat (type, don't prompt) ---------- */
+function blockOf(node){
+  var e = node && node.nodeType === 3 ? node.parentNode : node;
+  while(e && e !== doc){
+    if(/^(P|DIV|H1|H2|H3|H4|LI|BLOCKQUOTE|TD|TH)$/.test(e.tagName)) return e;
+    e = e.parentNode;
+  }
+  return null;
+}
+function caretTo(node){
+  // v3.33.77 (deployer live: an empty <h1> swallowed the caret and the typed
+  // text landed in a paragraph before it): an empty block needs a placeholder
+  // <br> to be a legal caret target, and the caret goes BEFORE it so typing
+  // fills the block instead of landing after the placeholder.
+  if(!node.firstChild) node.appendChild(document.createElement('br'));
+  var r = document.createRange();
+  r.setStart(node, 0);
+  r.collapse(true);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+/* drop the placeholder <br> once the block has real text, so a heading does
+ * not keep an empty trailing line */
+function dropPlaceholderBr(){
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount) return;
+  var block = blockOf(sel.anchorNode);
+  if(!block) return;
+  var last = block.lastChild;
+  if(!last || last.nodeName !== 'BR') return;
+  if(!(block.textContent || '').replace(/\u200b/g, '').trim()) return;
+  var r = sel.getRangeAt(0);
+  if(r.startContainer === block && r.startOffset >= block.childNodes.length - 1){
+    block.removeChild(last);
+  }
+}
+function placeAfterList(li, node){
+  var list = li.parentNode;
+  var ref = list.nextSibling;
+  li.parentNode.removeChild(li);
+  if(!list.querySelector('li')){ list.parentNode.removeChild(list); }
+  var parent = ref ? ref.parentNode : doc;
+  parent.insertBefore(node, ref || null);
+  return node;
+}
+function stripListMarkers(list, re){
+  var lis = list.children;
+  for(var i = 0; i < lis.length; i++){
+    var t = lis[i].textContent || '';
+    var m = re.exec(t);
+    if(m){ lis[i].textContent = m[1]; }
+  }
+}
+/* v3.33.79 (deployer live): consecutive pipe rows each created their own
+ * table with an empty paragraph between them. A pipe row typed right after a
+ * table (empty paragraphs in between allowed) appends a ROW to that table. */
+/* keep ONE empty paragraph after a table (a caret home), drop the rest */
+function tidyAfterTable(tb){
+  var n = tb.nextElementSibling, seen = 0;
+  while(n && n.tagName === 'P' && !(n.textContent || '').trim()){
+    var next = n.nextElementSibling;
+    seen++;
+    if(seen > 1 && n.parentNode) n.parentNode.removeChild(n);
+    n = next;
+  }
+}
+function tableBefore(block){
+  var p = block.previousElementSibling, guard = 0;
+  while(p && guard++ < 4){
+    if(p.tagName === 'TABLE') return p;
+    if(p.tagName === 'P' && !(p.textContent || '').trim()){ p = p.previousElementSibling; continue; }
+    return null;
+  }
+  return null;
+}
+function autoformatAtCaret(){
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount || !sel.isCollapsed) return false;
+  var block = blockOf(sel.anchorNode);
+  if(!block) return false;
+  if(block.tagName === 'TD' || block.tagName === 'TH') return false;
+  var inList = block.tagName === 'LI';
+  var text = block.textContent || '';
+  var m, node;
+
+  if((m = /^(#{1,3})\s(.*)$/.exec(text))){
+    node = document.createElement('h' + m[1].length);
+    node.textContent = m[2];
+    if(inList){ placeAfterList(block, node); } else { block.parentNode.replaceChild(node, block); }
+    caretTo(node); return true;
+  }
+  if((m = /^[-*•]\s(.*)$/.exec(text))){
+    if(inList && block.parentNode.tagName === 'UL'){ block.textContent = m[1]; caretTo(block); return true; }
+    node = document.createElement('ul');
+    var li = document.createElement('li');
+    li.textContent = m[1];
+    node.appendChild(li);
+    if(inList){ placeAfterList(block, node); } else { block.parentNode.replaceChild(node, block); }
+    caretTo(li); return true;
+  }
+  if((m = /^(\d+)[.)]\s(.*)$/.exec(text))){
+    if(inList){
+      var list = block.parentNode;
+      if(list.tagName === 'UL'){
+        var ol = document.createElement('ol');
+        if(list.firstElementChild === block){
+          while(list.firstChild) ol.appendChild(list.firstChild);
+          list.parentNode.replaceChild(ol, list);
+        } else {
+          var moving = [];
+          for(var sib = block; sib; sib = sib.nextSibling) moving.push(sib);
+          moving.forEach(function(x){ ol.appendChild(x); });
+          list.parentNode.insertBefore(ol, list.nextSibling);
+        }
+        list = ol;
+      }
+      stripListMarkers(list, /^\d+[.)]\s+(.*)$/);
+      caretTo(block); return true;
+    }
+    node = document.createElement('ol');
+    var li2 = document.createElement('li');
+    li2.textContent = m[2];
+    node.appendChild(li2);
+    block.parentNode.replaceChild(node, block);
+    caretTo(li2); return true;
+  }
+  if((m = /^\|\s*(.+?)\s*\|\s*$/.exec(text))){
+    var cells = m[1].split('|').map(function(x){ return x.trim(); });
+    if(cells.length >= 2){
+      var tr = document.createElement('tr');
+      cells.forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      var prevTable = tableBefore(block);
+      if(prevTable){
+        prevTable.appendChild(tr);
+        // one caret home paragraph right after the table, never a pile of them
+        var home = prevTable.nextElementSibling;
+        if(!(home && home.tagName === 'P' && !(home.textContent || '').trim())){
+          home = document.createElement('p');
+          home.appendChild(document.createElement('br'));
+          prevTable.parentNode.insertBefore(home, prevTable.nextSibling);
+        }
+        if(block === home){ block.innerHTML = '<br>'; }
+        else if(block.parentNode){
+          var lst = inList ? block.parentNode : null;
+          block.parentNode.removeChild(block);
+          if(lst && !lst.querySelector('li')) lst.parentNode.removeChild(lst);
+        }
+        tidyAfterTable(prevTable);
+        caretTo(home); return true;
+      }
+      var tb = document.createElement('table');
+      tb.appendChild(tr);
+      var after = document.createElement('p');
+      after.appendChild(document.createElement('br'));
+      if(inList){
+        placeAfterList(block, tb);
+        tb.parentNode.insertBefore(after, tb.nextSibling);
+      } else {
+        block.parentNode.insertBefore(tb, block);
+        block.parentNode.insertBefore(after, block.nextSibling);
+        block.parentNode.removeChild(block);
+      }
+      caretTo(after); return true;
+    }
+  }
+  return false;
+}
+/* v3.33.77 (real-key test): the ":" sub-heading rule used to fire on every
+ * input, so typing "- مدة الإيجار: سنة..." turned the line into a heading the
+ * moment the colon was typed and split the rest of the sentence off. A line
+ * becomes a sub-heading only when the user presses Enter on it — that is when
+ * the line is actually finished. */
+function colonToSubhead(){
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount) return false;
+  var block = blockOf(sel.anchorNode);
+  if(!block) return false;
+  var m = /^([^\s].{0,58}):$/.exec((block.textContent || '').trim());
+  if(!m) return false;
+  var inList = block.tagName === 'LI';
+  var h3 = document.createElement('h3');
+  h3.textContent = m[1];
+  if(inList){ placeAfterList(block, h3); } else { block.parentNode.replaceChild(h3, block); }
+  var p = document.createElement('p');
+  p.appendChild(document.createElement('br'));
+  h3.parentNode.insertBefore(p, h3.nextSibling);
+  caretTo(p);
+  changed();
+  return true;
+}
+doc.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || e.shiftKey) return;
+  if(window.NOOR_AUTOFMT === false) return;
+  if(colonToSubhead()) e.preventDefault();
+});
+window.NOOR_AUTOFMT = true;
+doc.addEventListener('input', function(){
+  if(window.NOOR_AUTOFMT !== false) autoformatAtCaret();
+  dropPlaceholderBr();
+  changed();
+});
+doc.addEventListener('keyup', refreshStatus);
+doc.addEventListener('mouseup', refreshToolbarState);
+
+function refreshToolbarState(){
+  ['bold', 'italic', 'underline', 'strikeThrough'].forEach(function(c){
+    var b = document.querySelector('[data-cmd="' + c + '"]');
+    if(!b) return;
+    var on = false;
+    try { on = document.queryCommandState(c); } catch(e){}
+    b.classList.toggle('on', !!on);
+  });
+}
+
+/* ---------- wiring ---------- */
+document.getElementById('bar').addEventListener('click', function(ev){
+  var b = ev.target.closest('button');
+  if(!b) return;
+  var c = b.getAttribute('data-cmd');
+  if(c){ focusDoc(); document.execCommand(c, false, null); changed(); refreshToolbarState(); return; }
+  if(b.id === 'btnUndo'){ focusDoc(); document.execCommand('undo'); changed(); }
+  if(b.id === 'btnRedo'){ focusDoc(); document.execCommand('redo'); changed(); }
+  if(b.id === 'btnDir') toggleDir();
+  if(b.id === 'btnMore') el('sheet').classList.add('on');
+  if(b.id === 'btnFind') el('findbar').classList.toggle('on');
+});
+document.getElementById('styles').addEventListener('click', function(ev){
+  var b = ev.target.closest('button');
+  if(!b) return;
+  setBlock(b.getAttribute('data-style'));
+});
+el('fApply').onclick = function(){
+  var st = {};
+  var f = el('fFont').value, s = parseInt(el('fSize').value, 10);
+  if(f) st.fontFamily = f;
+  if(s) st.fontSize = s + 'px';
+  st.color = el('fColor').value;
+  applyStyle(st);
+  el('sheet').classList.remove('on');
+};
+el('fClear').onclick = function(){ focusDoc(); document.execCommand('removeFormat'); changed(); };
+el('insTable').onclick = function(){ insertTable(3, 3); el('sheet').classList.remove('on'); };
+el('insLink').onclick = function(){
+  var url = prompt('الرابط', 'https://');
+  if(!url) return;
+  focusDoc(); document.execCommand('createLink', false, url); changed();
+};
+el('insRule').onclick = function(){ focusDoc(); document.execCommand('insertHorizontalRule'); changed(); };
+el('insImage').onclick = function(){ el('fileImg').click(); };
+el('fileImg').onchange = function(){
+  var f = this.files && this.files[0]; this.value = '';
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var im = new Image();
+    im.onload = function(){ insertImage(rd.result, im.naturalWidth, im.naturalHeight); el('sheet').classList.remove('on'); };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+};
+el('btnFindGo').onclick = function(){
+  var q = el('qFind').value;
+  var n = findCount(q);
+  el('hits').textContent = n + ' نتيجة';
+  findNext(q);
+};
+el('btnFindNext').onclick = function(){ findNext(el('qFind').value); };
+el('btnSave').onclick = function(){
+  NoorStore.put(KEY, serialize(), { name:el('title').textContent }).then(function(){
+    return NoorStore.saveVersion(KEY, serialize(), 'يدوي');
+  }).then(function(){ toast('تم الحفظ'); el('saved').textContent = 'الآن'; });
+};
+el('btnExport').onclick = function(){
+  NoorUI.sheet('تصدير', (function(){
+    var box = document.createElement('div');
+    [['docx', 'Word (.docx)'], ['html', 'صفحة HTML'], ['txt', 'نص (.txt)']].forEach(function(pair){
+      var b = document.createElement('button');
+      b.className = 'pill';
+      b.style.margin = '0 0 8px 8px';
+      b.textContent = pair[1];
+      b.onclick = function(){
+        NoorExport.save(pair[0], serialize(), (el('title').textContent || 'مستند') + '.' + pair[0]);
+      };
+      box.appendChild(b);
+    });
+    var pr = document.createElement('button');
+    pr.className = 'pill'; pr.textContent = 'PDF (طباعة)';
+    pr.onclick = function(){ window.print(); };
+    box.appendChild(pr);
+    return box;
+  })());
+};
+el('btnVersions').onclick = function(){
+  NoorStore.versions(KEY).then(function(list){
+    var box = document.createElement('div');
+    if(!list.length){ box.textContent = 'لا نسخ محفوظة بعد'; }
+    list.slice(0, 8).forEach(function(v){
+      var b = document.createElement('button');
+      b.className = 'pill'; b.style.margin = '0 0 8px 8px';
+      b.textContent = new Date(v.at).toLocaleString('ar-EG');
+      b.onclick = function(){ restore({ data:v.data }); toast('تمت الاستعادة'); };
+      box.appendChild(b);
+    });
+    NoorUI.sheet('النسخ المحفوظة', box);
+  });
+};
+el('btnNew').onclick = function(){
+  doc.innerHTML = '<h1>مستند جديد</h1><p><br></p>';
+  el('title').textContent = 'مستند بدون عنوان';
+  changed(); el('sheet').classList.remove('on');
+};
+
+/* ---------- commands (so a chat agent can drive the editor) ---------- */
+NoorCmd.register('doc.bold', { title:'عريض', group:'doc', run:function(){ focusDoc(); document.execCommand('bold'); changed(); return true; } });
+NoorCmd.register('doc.align', { title:'محاذاة', group:'doc', run:function(a){ focusDoc(); document.execCommand('justify' + (a.to || 'Right')); changed(); return a.to || 'Right'; } });
+NoorCmd.register('doc.heading', { title:'عنوان', group:'doc', run:function(a){ setBlock('h' + (a.level || 1)); return a.level || 1; } });
+NoorCmd.register('doc.insertTable', { title:'جدول', group:'doc', run:function(a){ insertTable(a.rows || 3, a.cols || 3); return true; } });
+NoorCmd.register('doc.find', { title:'بحث', group:'doc', run:function(a){ return findCount(a.q); } });
+NoorCmd.register('doc.export', { title:'تصدير', group:'doc', run:function(a){ return NoorExport.save(a.ext || 'docx', serialize(), (el('title').textContent || 'مستند') + '.' + (a.ext || 'docx')); } });
+
+/* ---------- v3.33.73: "write anything, Noor formats it" ---------- */
+/* Local formatter: turns free Arabic text into a structured document without any
+ * network. Rules: "#" lines become headings, "-" or "•" lines a bullet list,
+ * "1." lines a numbered list, lines with "|" a table, a short line ending in ":"
+ * a sub-heading, and everything else a paragraph. */
+function formatLocal(raw){
+  var lines = String(raw || '').split(/\r?\n/);
+  var html = '', i = 0;
+  function inline(t){
+    return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+  }
+  while(i < lines.length){
+    var line = lines[i].replace(/\s+$/, '');
+    var t = line.trim();
+    if(!t){ i++; continue; }
+    if(/^#{1,3}\s+/.test(t)){
+      var lvl = t.match(/^#+/)[0].length;
+      html += '<h' + lvl + '>' + inline(t.replace(/^#+\s+/, '')) + '</h' + lvl + '>';
+      i++; continue;
+    }
+    if(/^[-•*]\s+/.test(t)){
+      html += '<ul>';
+      while(i < lines.length && /^[-•*]\s+/.test(lines[i].trim())){
+        html += '<li>' + inline(lines[i].trim().replace(/^[-•*]\s+/, '')) + '</li>';
+        i++;
+      }
+      html += '</ul>';
+      continue;
+    }
+    if(/^\d+[.)]\s+/.test(t)){
+      html += '<ol>';
+      while(i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())){
+        html += '<li>' + inline(lines[i].trim().replace(/^\d+[.)]\s+/, '')) + '</li>';
+        i++;
+      }
+      html += '</ol>';
+      continue;
+    }
+    if(t.indexOf('|') >= 0 && t.split('|').length > 1){
+      var rows = [];
+      while(i < lines.length && lines[i].indexOf('|') >= 0){
+        var cells = lines[i].split('|').map(function(c){ return c.trim(); })
+          .filter(function(c, k, arr){ return !(c === '' && (k === 0 || k === arr.length - 1)); });
+        if(cells.length && !cells.every(function(c){ return /^[-: ]+$/.test(c); })) rows.push(cells);
+        i++;
+      }
+      if(rows.length){
+        html += '<table>';
+        rows.forEach(function(r, ri){
+          html += '<tr>' + r.map(function(c){ return ri === 0 ? '<th>' + inline(c) + '</th>' : '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
+        });
+        html += '</table>';
+      }
+      continue;
+    }
+    if(t.length <= 40 && /:$/.test(t)){
+      html += '<h2>' + inline(t.replace(/:$/, '')) + '</h2>';
+      i++; continue;
+    }
+    html += '<p>' + inline(t) + '</p>';
+    i++;
+  }
+  return html;
+}
+/* NOOR_AI: gateway when the host provides a URL, local formatter otherwise.
+ * The client holds no provider key - the gateway does. */
+window.NOOR_AI = function(prompt, ctx){
+  var url = window.NOOR_AI_URL;
+  var local = function(){
+    return { html: formatLocal(prompt), source:'local' };
+  };
+  if(!url) return Promise.resolve(local());
+  return fetch(url, { method:'POST', headers:{ 'content-type':'application/json' },
+                      body: JSON.stringify({ question:prompt, context:ctx || null, kind:'document' }) })
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      var h = j && (j.html || j.reply || j.content);
+      if(!h) return local();
+      return { html: /<[a-z]/.test(h) ? h : formatLocal(h), source:'gateway' };
+    })
+    .catch(function(){ return local(); });
+};
+function openAiSheet(){ el('aiSheet').classList.add('on'); setTimeout(function(){ el('aiText').focus(); }, 60); }
+async function buildFromPrompt(text){
+  var res = await window.NOOR_AI(text, { kind:'document' });
+  var html = res && res.html ? res.html : formatLocal(text);
+  var hasContent = (doc.innerText || '').trim().length > 0;
+  if(hasContent){
+    doc.innerHTML += '<hr>' + html;
+  } else {
+    doc.innerHTML = html;
+  }
+  el('aiInfo').textContent = (res && res.source === 'gateway' ? 'من البوابة' : 'تنسيق محلي') + ' — ' + wordCount() + ' كلمة';
+  changed();
+  return html;
+}
+if(!window.NoorCmd.has('doc.fromPrompt')){
+  NoorCmd.register('doc.fromPrompt', { title:'أنشئ مستندًا من نص', group:'doc', run:function(a){ return buildFromPrompt(a.text || ''); } });
+}
+el('btnAi').onclick = function(){ el('sheet').classList.remove('on'); openAiSheet(); };
+el('aiCancel').onclick = function(){ el('aiSheet').classList.remove('on'); };
+el('aiBuild').onclick = function(){
+  var t = el('aiText').value.trim();
+  if(!t) return;
+  el('aiBuild').disabled = true;
+  buildFromPrompt(t).then(function(){
+    el('aiBuild').disabled = false;
+    setTimeout(function(){ el('aiSheet').classList.remove('on'); }, 700);
+  }).catch(function(){ el('aiBuild').disabled = false; });
+};
+
+/* ---------- boot ---------- */
+auto = NoorStore.autosave(KEY, serialize, { wait:700, versions:5, onSave:function(n){
+  el('saved').textContent = new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
+}});
+NoorStore.get(KEY).then(function(rec){
+  if(rec && rec.data && rec.data.html){ restore(rec); }
+  else {
+    doc.innerHTML = '<h1>مستند نور</h1><p>اكتب هنا. كل شيء يُحفظ على جهازك تلقائيًا، ويصدَّر إلى Word بصيغة .docx.</p><ul><li>شريط علوي يتغير حسب السياق</li><li>عناوين وأنماط جاهزة</li><li>جداول وصور</li></ul>';
+    lastHtml = doc.innerHTML;
+    refreshStatus();
+  }
+  refreshStatus();
+}).catch(function(){ refreshStatus(); });
+setInterval(function(){ el('pages').textContent = pageCount(); }, 1200);
+
+window.NOORDOC = {
+  doc:doc, serialize:serialize, restore:restore, buildDocx:buildDocx, bodyXml:bodyXml,
+  wordCount:wordCount, pageCount:pageCount, findCount:findCount, findNext:findNext,
+  insertTable:insertTable, insertImage:insertImage, setBlock:setBlock, applyStyle:applyStyle, formatLocal:formatLocal, buildFromPrompt:buildFromPrompt,
+  toggleDir:toggleDir, changed:changed, cleanHtml:cleanHtml, textRuns:null
+};
+
+/* ---------- v3.33.80: templates, fill-in fields, TOC, replace, header/footer
+ * (Eslam: a blank Word file is not useful enough — people need something they
+ * can fill in and send. Everything here is local: no upload, no account.) ---------- */
+var DOCMETA_KEY = 'doc.meta.v1';
+var META = (function(){ try { return JSON.parse(localStorage.getItem(DOCMETA_KEY) || '{}') || {}; } catch(e){ return {}; } })();
+function saveMeta(){ try { localStorage.setItem(DOCMETA_KEY, JSON.stringify(META)); } catch(e){} }
+function renderHF(){
+  var h = document.getElementById('pageHdr'), f = document.getElementById('pageFtr');
+  if(h) h.textContent = META.header || '';
+  if(f) f.textContent = META.footer || '';
+}
+renderHF();
+
+/* fill-in fields: amber until typed over, Tab moves between them, print clears them */
+function field(label){ return '<span class="nf" contenteditable="true">' + label + '</span>'; }
+function fieldsIn(node){ return Array.prototype.slice.call(node.querySelectorAll('.nf')); }
+function nextField(dir){
+  var all = fieldsIn(doc);
+  if(!all.length) return false;
+  var sel = window.getSelection();
+  var cur = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentNode : sel.anchorNode) : null;
+  var owner = cur && cur.closest ? cur.closest('.nf') : null;
+  var i = owner ? all.indexOf(owner) : -1;
+  var n = all[(i + (dir || 1) + all.length) % all.length];
+  if(!n) return false;
+  var r = document.createRange();
+  r.selectNodeContents(n);
+  sel.removeAllRanges(); sel.addRange(r);
+  return true;
+}
+doc.addEventListener('keydown', function(e){
+  if(e.key === 'Tab' && nextField(e.shiftKey ? -1 : 1)) e.preventDefault();
+});
+
+/* ---------- ready Arabic templates (v3.33.83: real formal document layout) ---------- */
+var ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+function tplTitle(t, sub){
+  return '<h1 class="ctitle">' + t + '</h1>' + (sub ? '<p class="csub">' + sub + '</p>' : '');
+}
+function tplMeta(rows){
+  return '<table class="meta">' + rows.map(function(r){
+    return '<tr><td class="k">' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+  }).join('') + '</table>';
+}
+function tplParties(rows){
+  return '<table class="parties"><tr><th>الطرف</th><th>الاسم</th><th>البيانات</th></tr>' + rows.map(function(r){
+    return '<tr><td class="k">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+  }).join('') + '</table>';
+}
+function tplClause(n, title, body){
+  return '<h2 class="clause"><span class="clause-num">البند ' + ORD[n - 1] + '</span> — ' + title + '</h2>' + body;
+}
+function tplSign(cols){
+  return '<div class="rule"></div><table class="sig"><tr>' + cols.map(function(c){
+    return '<td><b>' + c[0] + '</b><span class="sigline"></span><span class="sigcap">التوقيع</span>' + c[1] + '<br>التاريخ: ' + field('التاريخ') + '</td>';
+  }).join('') + '</tr></table>';
+}
+var TEMPLATES = [
+  { id:'lease', name:'عقد إيجار', html:
+    tplTitle('عقد إيجار وحدة سكنية', 'عقد محرر بين طرفين وفقًا لأحكام القانون المدني المصري') +
+    tplMeta([['رقم العقد', field('رقم العقد')], ['تاريخ التحرير', field('التاريخ')], ['مكان التحرير', field('المدينة')]]) +
+    '<p class="lead">أُبرم هذا العقد اليوم ' + field('التاريخ') + ' بين كل من الطرفين الموضحين أدناه، وقد اتفقا على ما يلي:</p>' +
+    tplParties([
+      ['المؤجر', field('اسم المؤجر'), 'رقم قومي ' + field('الرقم القومي') + '<br>العنوان: ' + field('عنوان المؤجر')],
+      ['المستأجر', field('اسم المستأجر'), 'رقم قومي ' + field('الرقم القومي') + '<br>العنوان: ' + field('عنوان المستأجر')]
+    ]) +
+    tplClause(1, 'العين المؤجرة', '<p class="lead">الوحدة السكنية الكائنة في ' + field('العنوان') + '، وتشمل ' + field('عدد الغرف') + ' غرف وصالة، وتُسلَّم للمستأجر بحالة جيدة صالحة للسكن.</p>') +
+    tplClause(2, 'مدة الإيجار', '<p class="lead">مدة الإيجار ' + field('سنة') + ' تبدأ من ' + field('تاريخ البداية') + ' وتنتهي في ' + field('تاريخ النهاية') + '، وتُجدد باتفاق كتابي بين الطرفين.</p>') +
+    tplClause(3, 'القيمة الإيجارية', '<p class="lead">الإيجار الشهري ' + field('المبلغ') + ' جنيهًا مصريًا، تُسدد في أول كل شهر مقابل إيصال موقّع من المؤجر.</p>') +
+    tplClause(4, 'التأمين', '<p class="lead">سدد المستأجر مبلغ ' + field('مبلغ التأمين') + ' جنيهًا تأمينًا يُرد عند انتهاء العقد بعد خصم أي تلفيات أو مستحقات.</p>') +
+    tplClause(5, 'التزامات المستأجر', '<ul><li>المحافظة على الوحدة وعدم التأجير من الباطن أو التنازل للغير.</li><li>سداد فواتير المرافق (كهرباء، مياه، غاز) في مواعيدها.</li><li>إخطار المؤجر بأي تلف أو عطل خلال ٤٨ ساعة.</li><li>رد الوحدة في الحالة التي استلمها عليها عند انتهاء العقد.</li></ul>') +
+    tplClause(6, 'إنهاء العقد', '<p class="lead">يجوز لأي طرف إنهاء العقد بإخطار كتابي للطرف الآخر قبل ' + field('٣٠') + ' يومًا، مع سداد المستحقات حتى تاريخ الإخلاء.</p>') +
+    tplClause(7, 'توقيعات الطرفين', '<p class="lead">حُرر هذا العقد من نسختين بيد كل طرف نسخة للعمل بها عند اللزوم.</p>') +
+    tplSign([['المؤجر', 'الاسم: ' + field('اسم المؤجر')], ['المستأجر', 'الاسم: ' + field('اسم المستأجر')]]) },
+
+  { id:'invoice', name:'فاتورة', html:
+    tplTitle('فاتورة', 'فاتورة ضريبية مبسطة') +
+    tplMeta([['رقم الفاتورة', field('٠٠١')], ['التاريخ', field('التاريخ')], ['تاريخ الاستحقاق', field('التاريخ')]]) +
+    tplParties([
+      ['البائع', field('اسم الشركة'), 'س.ت ' + field('رقم السجل') + '<br>الرقم الضريبي ' + field('الرقم الضريبي')],
+      ['العميل', field('اسم العميل'), 'العنوان: ' + field('عنوان العميل') + '<br>هاتف: ' + field('رقم الهاتف')]
+    ]) +
+    '<table class="items"><tr><th>#</th><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>' +
+    [1, 2, 3].map(function(n){
+      return '<tr><td>' + n + '</td><td>' + field('خدمة') + '</td><td>' + field('١') + '</td><td>' + field('٠') + '</td><td>' + field('٠') + '</td></tr>';
+    }).join('') +
+    '</table>' +
+    '<table class="totals"><tr><td class="k">الإجمالي قبل الضريبة</td><td>' + field('٠') + '</td></tr>' +
+    '<tr><td class="k">ضريبة القيمة المضافة ١٤٪</td><td>' + field('٠') + '</td></tr>' +
+    '<tr class="grand"><td class="k">المطلوب سداده</td><td>' + field('المبلغ') + ' جنيهًا</td></tr></table>' +
+    '<p class="lead">طريقة السداد: ' + field('تحويل بنكي / كاش') + ' — الاستحقاق خلال ' + field('١٥') + ' يومًا من تاريخ الفاتورة.</p>' +
+    tplSign([['البائع', 'الاسم: ' + field('اسم الشركة')], ['العميل', 'الاسم: ' + field('اسم العميل')]]) },
+
+  { id:'cv', name:'سيرة ذاتية', html:
+    tplTitle(field('الاسم الكامل'), field('المسمى الوظيفي') + ' — ' + field('المدينة') + ' — ' + field('رقم الهاتف') + ' — ' + field('البريد')) +
+    '<h2 class="clause"><span class="clause-num">الملخص</span> المهني</h2><p class="lead">' + field('سطران عن خبرتك وأهم إنجاز') + '</p>' +
+    '<h2 class="clause"><span class="clause-num">الخبرة</span> العملية</h2>' +
+    '<p class="lead"><strong>' + field('المسمى') + '</strong> — ' + field('الشركة') + ' (' + field('من') + ' – ' + field('إلى') + ')</p>' +
+    '<ul><li>' + field('إنجاز قابل للقياس') + '</li><li>' + field('مسؤولية أساسية') + '</li><li>' + field('أداة أو مهارة استخدمتها') + '</li></ul>' +
+    '<p class="lead"><strong>' + field('المسمى') + '</strong> — ' + field('الشركة') + ' (' + field('من') + ' – ' + field('إلى') + ')</p>' +
+    '<ul><li>' + field('إنجاز قابل للقياس') + '</li></ul>' +
+    '<h2 class="clause"><span class="clause-num">التعليم</span></h2><p class="lead">' + field('الدرجة') + ' — ' + field('الجامعة') + ' — ' + field('سنة التخرج') + '</p>' +
+    '<h2 class="clause"><span class="clause-num">المهارات</span></h2><ul><li>' + field('مهارة') + '</li><li>' + field('مهارة') + '</li><li>' + field('مهارة') + '</li></ul>' +
+    '<h2 class="clause"><span class="clause-num">اللغات</span></h2><p class="lead">' + field('العربية — إنجليزي') + '</p>' },
+
+  { id:'letter', name:'خطاب رسمي', html:
+    '<table class="letterhead"><tr><td><strong>' + field('اسم الجهة') + '</strong><br>' + field('العنوان') + '<br>' + field('الهاتف') + '</td>' +
+    '<td class="ref">الرقم: ' + field('الرقم') + '<br>التاريخ: ' + field('التاريخ') + '</td></tr></table>' +
+    '<div class="rule"></div>' +
+    '<p class="lead"><strong>السيد/ة</strong> ' + field('اسم المخاطَب') + ' — ' + field('الصفة') + '</p>' +
+    '<h2 class="subject">الموضوع: ' + field('موضوع الخطاب') + '</h2>' +
+    '<p class="lead">تحية طيبة وبعد،</p>' +
+    '<p class="lead">' + field('نص الخطاب') + '</p>' +
+    '<p class="lead">وتفضلوا بقبول فائق الاحترام.</p>' +
+    '<div class="rule"></div>' +
+    '<table class="sig"><tr><td><b>مقدم الطلب</b><span class="sigline"></span><span class="sigcap">التوقيع</span>الاسم: ' + field('الاسم') + '<br>الوظيفة: ' + field('الوظيفة') + '</td></tr></table>' },
+
+  { id:'report', name:'تقرير', html:
+    tplTitle(field('عنوان التقرير'), 'تقرير — ' + field('الجهة')) +
+    tplMeta([['إعداد', field('الاسم')], ['التاريخ', field('التاريخ')], ['الفترة', field('الفترة')], ['الجهة', field('الجهة')]]) +
+    '<h2 class="clause"><span class="clause-num">أولًا</span> الملخص التنفيذي</h2><p class="lead">' + field('ثلاثة أسطر تلخص النتائج') + '</p>' +
+    '<h2 class="clause"><span class="clause-num">ثانيًا</span> الخلفية</h2><p class="lead">' + field('سبب التقرير') + '</p>' +
+    '<h2 class="clause"><span class="clause-num">ثالثًا</span> النتائج</h2><ul><li>' + field('نتيجة') + '</li><li>' + field('نتيجة') + '</li><li>' + field('نتيجة') + '</li></ul>' +
+    '<h2 class="clause"><span class="clause-num">رابعًا</span> التوصيات</h2><ol><li>' + field('توصية') + '</li><li>' + field('توصية') + '</li></ol>' +
+    '<h2 class="clause"><span class="clause-num">خامسًا</span> الملاحق</h2><p class="lead">' + field('مراجع أو جداول') + '</p>' +
+    '<div class="rule"></div><table class="sig"><tr><td><b>إعداد</b><span class="sigline"></span><span class="sigcap">التوقيع</span>' + field('الاسم') + '</td><td><b>اعتماد</b><span class="sigline"></span><span class="sigcap">التوقيع</span>' + field('اسم المعتمد') + '</td></tr></table>' },
+
+  { id:'minutes', name:'محضر اجتماع', html:
+    tplTitle('محضر اجتماع', field('اسم الشركة') + ' — اجتماع ' + field('نوع الاجتماع')) +
+    tplMeta([['التاريخ', field('التاريخ')], ['الوقت', field('الوقت')], ['المكان', field('المكان')], ['رئيس الاجتماع', field('اسم رئيس الاجتماع')]]) +
+    '<h2 class="clause"><span class="clause-num">١</span> الحضور</h2><ul><li>' + field('اسم') + '</li><li>' + field('اسم') + '</li><li>' + field('اسم') + '</li></ul>' +
+    '<p class="lead">غياب: ' + field('اسم') + '</p>' +
+    '<h2 class="clause"><span class="clause-num">٢</span> جدول الأعمال</h2><ol><li>' + field('بند') + '</li><li>' + field('بند') + '</li><li>' + field('بند') + '</li></ol>' +
+    '<h2 class="clause"><span class="clause-num">٣</span> المناقشات</h2><p class="lead">' + field('ملخص ما دار') + '</p>' +
+    '<h2 class="clause"><span class="clause-num">٤</span> القرارات</h2><table class="items"><tr><th>القرار</th><th>المسؤول</th><th>الموعد</th></tr>' +
+    '<tr><td>' + field('قرار') + '</td><td>' + field('اسم') + '</td><td>' + field('تاريخ') + '</td></tr>' +
+    '<tr><td>' + field('قرار') + '</td><td>' + field('اسم') + '</td><td>' + field('تاريخ') + '</td></tr></table>' +
+    '<div class="rule"></div><table class="sig"><tr><td><b>كاتب المحضر</b><span class="sigline"></span><span class="sigcap">التوقيع</span>' + field('الاسم') + '</td><td><b>رئيس الاجتماع</b><span class="sigline"></span><span class="sigcap">التوقيع</span>' + field('اسم رئيس الاجتماع') + '</td></tr></table>' },
+
+  { id:'decl', name:'إقرار', html:
+    tplTitle('إقرار', 'إقرار وتعهد') +
+    '<p class="lead">أنا الموقع أدناه ' + field('الاسم') + '، حامل بطاقة رقم قومي ' + field('الرقم القومي') + '، والمقيم في ' + field('العنوان') + '،</p>' +
+    '<h2 class="clause"><span class="clause-num">أقر</span> بما يلي</h2>' +
+    '<p class="lead">' + field('نص الإقرار') + '</p>' +
+    '<p class="lead">وأتحمل المسؤولية الكاملة والقانونية عن صحة ما ورد فيه، وقد حُرر هذا الإقرار بناءً على طلبي ودون أي إجبار.</p>' +
+    '<div class="rule"></div><table class="sig"><tr><td><b>المقر</b><span class="sigline"></span><span class="sigcap">التوقيع</span>الاسم: ' + field('الاسم') + '<br>التاريخ: ' + field('التاريخ') + '</td><td><b>الشاهد</b><span class="sigline"></span><span class="sigcap">التوقيع</span>الاسم: ' + field('اسم الشاهد') + '</td></tr></table>' }
+];
+
+function openTemplates(){
+  var sh = document.getElementById('tplSheet');
+  var box = sh.querySelector('.box');
+  box.innerHTML = '<h2>قوالب عربية جاهزة — املأ الحقول الصفراء واكتب فوقها</h2><div class="row" id="tplRow"></div>' +
+    '<div style="font-size:12px;color:var(--muted)">القالب يُضاف في نهاية المستند، وكل حقل قابل للتعديل بـ Tab.</div>';
+  var row = box.querySelector('#tplRow');
+  TEMPLATES.forEach(function(t){
+    var b = document.createElement('button');
+    b.className = 'pill';
+    b.textContent = t.name;
+    b.onclick = function(){ applyTemplate(t.id); sh.classList.remove('on'); };
+    row.appendChild(b);
+  });
+  sh.classList.add('on');
+}
+function applyTemplate(id){
+  var t = TEMPLATES.filter(function(x){ return x.id === id; })[0];
+  if(!t) return false;
+  var wrap = document.createElement('div');
+  wrap.innerHTML = t.html;
+  while(wrap.firstChild) doc.appendChild(wrap.firstChild);
+  changed();
+  var first = doc.querySelector('.nf');
+  if(first){ var r = document.createRange(); r.selectNodeContents(first); var s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r); }
+  return true;
+}
+
+/* ---------- table of contents from the headings ---------- */
+function pageIndexOf(node){
+  var pageH = doc.clientHeight || 900;
+  return Math.floor((node.offsetTop || 0) / pageH) + 1;
+}
+function buildTOC(){
+  var hs = doc.querySelectorAll('h1,h2,h3');
+  if(!hs.length) return '';
+  var items = '';
+  for(var i = 0; i < hs.length; i++){
+    var h = hs[i];
+    var lvl = h.tagName.toLowerCase();
+    items += '<li class="' + lvl + '"><span>' + esc(h.textContent) + '</span><span class="dots"></span><span>' + pageIndexOf(h) + '</span></li>';
+  }
+  return items;
+}
+function insertTOC(){
+  var items = buildTOC();
+  if(!items) return false;
+  var holder = document.createElement('div');
+  holder.innerHTML = '<h2>المحتويات</h2><ul class="toc">' + items + '</ul><p><br></p>';
+  // insert as ONE fragment: moving firstChild into position 0 one at a time
+  // reversed the order (the heading landed under its own list)
+  var frag = document.createDocumentFragment();
+  while(holder.firstChild) frag.appendChild(holder.firstChild);
+  doc.insertBefore(frag, doc.firstChild);
+  changed();
+  return true;
+}
+
+/* ---------- find & replace ---------- */
+function replaceAllText(q, r){
+  var needle = String(q || '');
+  if(!needle) return 0;
+  var n = 0, nodes = [];
+  var walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT, null);
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(t){
+    var v = t.nodeValue;
+    if(v.indexOf(needle) < 0) return;
+    var parts = v.split(needle);
+    n += parts.length - 1;
+    t.nodeValue = parts.join(String(r == null ? '' : r));
+  });
+  if(n) changed();
+  return n;
+}
+
+/* ---------- header / footer (+ real page numbers in the .docx) ---------- */
+function openHF(){
+  var sh = document.getElementById('hfSheet');
+  var box = sh.querySelector('.box');
+  box.innerHTML = '<h2>الترويسة والتذييل</h2>' +
+    '<div class="row"><label>الترويسة <input id="hfH" type="text" value="' + esc(META.header || '') + '" placeholder="مثال: شركة نور — تقرير"></label></div>' +
+    '<div class="row"><label>التذييل <input id="hfF" type="text" value="' + esc(META.footer || '') + '" placeholder="مثال: سري"></label></div>' +
+    '<div class="row"><label><input id="hfN" type="checkbox" ' + (META.pageNumbers ? 'checked' : '') + '> أرقام الصفحات في ملف Word</label></div>' +
+    '<div class="row"><button class="pill" id="hfSave">حفظ</button><button class="pill" id="hfPrint">طباعة / PDF</button></div>' +
+    '<div style="font-size:12px;color:var(--muted)">الترويسة والتذييل يظهران في الطباعة على كل صفحة. أرقام الصفحات تُكتب كحقل PAGE داخل ملف .docx فيرقّمها Word تلقائيًا.</div>';
+  box.querySelector('#hfSave').onclick = function(){
+    META.header = box.querySelector('#hfH').value.trim();
+    META.footer = box.querySelector('#hfF').value.trim();
+    META.pageNumbers = box.querySelector('#hfN').checked;
+    saveMeta(); renderHF(); sh.classList.remove('on'); toast('تم');
+  };
+  box.querySelector('#hfPrint').onclick = function(){ sh.classList.remove('on'); setTimeout(function(){ window.print(); }, 150); };
+  sh.classList.add('on');
+}
+
+document.getElementById('btnTpl').onclick = openTemplates;
+document.getElementById('btnToc').onclick = function(){ if(!insertTOC()) toast('أضف عناوين الأول'); };
+document.getElementById('btnHf').onclick = openHF;
+document.getElementById('btnReplAll').onclick = function(){
+  var q = document.getElementById('qFind').value;
+  var r = document.getElementById('qRepl').value;
+  var n = replaceAllText(q, r);
+  document.getElementById('hits').textContent = n ? ('تم استبدال ' + n) : 'مفيش نتائج';
+};
+window.NOOR_DOC80 = { templates:TEMPLATES, applyTemplate:applyTemplate, insertTOC:insertTOC, buildTOC:buildTOC,
+                      replaceAllText:replaceAllText, nextField:nextField, meta:function(){ return META; },
+                      renderHF:renderHF };
+
+/* ---------- self-test ---------- */
+if(/[?&]selftest=1/.test(location.search)){
+  var out = document.createElement('div');
+  out.id = 'selftest';
+  document.body.appendChild(out);
+  var res = [];
+  function check(n, c){ res.push(n + ': ' + (c ? 'ok' : 'fail')); }
+  function sel(node){
+    var r = document.createRange();
+    r.selectNodeContents(node);
+    var s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    doc.focus();
+  }
+  function finish(){
+    var bad = res.filter(function(x){ return x.indexOf(': fail') > 0; }).length;
+    document.title = bad ? ('SELFTEST FAIL ' + bad) : 'SELFTEST OK';
+    out.textContent = res.join('\n');
+  }
+  setTimeout(async function(){
+    try {
+      check('editor-ready', !!doc && doc.getAttribute('contenteditable') === 'true');
+      check('rtl-first', getComputedStyle(doc).direction === 'rtl');
+      check('foundation-loaded', typeof NoorCmd === 'object' && typeof NoorStore === 'object' && typeof NoorExport === 'object');
+      try { await NoorStore.del(KEY); } catch(e){}
+      await new Promise(function(r){ setTimeout(r, 350); });
+      doc.innerHTML = '<h1>مستند نور</h1><p>نص تجريبي للاختبار يحتوي عدة كلمات عربية.</p>';
+      check('default-content', doc.innerHTML.length > 40);
+      var seededWords = (doc.innerText || '').replace(/\u00a0/g, ' ').trim().split(/\s+/).length;
+      check('word-count', wordCount() === seededWords && seededWords > 3);
+      check('page-count', pageCount() >= 1);
+
+      /* bold / italic / underline on a real selection */
+      doc.innerHTML = '<p id="tp">نص للتجربة Noor</p>';
+      var p1 = doc.querySelector('#tp');
+      sel(p1);
+      document.execCommand('bold');
+      check('bold-applied', /<(b|strong)>/i.test(doc.innerHTML));
+      document.execCommand('italic');
+      check('italic-applied', /<(i|em)>/i.test(doc.innerHTML));
+      document.execCommand('underline');
+      check('underline-applied', /<u>/i.test(doc.innerHTML));
+
+      /* font size + colour through the span wrapper */
+      doc.innerHTML = '<p id="tp2">حجم ولون</p>';
+      var p2 = doc.querySelector('#tp2');
+      sel(p2);
+      applyStyle({ fontSize:'24px', color:'#ff0000' });
+      var span = doc.querySelector('span');
+      check('size-applied', !!span && /24px/.test(span.getAttribute('style') || ''));
+      check('color-applied', !!span && /rgb\(255,\s*0,\s*0\)|#ff0000/.test(span.getAttribute('style') || ''));
+
+      /* alignment + direction */
+      doc.innerHTML = '<p id="tp3">محاذاة</p>';
+      sel(doc.querySelector('#tp3'));
+      document.execCommand('justifyCenter');
+      var al = doc.querySelector('#tp3').style.textAlign || '';
+      check('align-center', al === 'center');
+      document.execCommand('justifyRight');
+      check('align-right', (doc.querySelector('#tp3').style.textAlign || '') === 'right');
+
+      /* block styles */
+      doc.innerHTML = '<p id="tp4">عنوان</p>';
+      sel(doc.querySelector('#tp4'));
+      setBlock('h1');
+      check('heading-style', !!doc.querySelector('h1'));
+
+      /* lists */
+      doc.innerHTML = '<p id="tp5">بند</p>';
+      sel(doc.querySelector('#tp5'));
+      document.execCommand('insertUnorderedList');
+      check('list-applied', !!doc.querySelector('ul li'));
+
+      /* table + image insertion */
+      doc.innerHTML = '<p><br></p>';
+      insertTable(3, 3);
+      check('table-insert', doc.querySelectorAll('table tr').length === 3 && doc.querySelectorAll('table td').length === 9);
+      var tiny = document.createElement('canvas');
+      tiny.width = 60; tiny.height = 40;
+      var tc = tiny.getContext('2d');
+      tc.fillStyle = '#14b8a6'; tc.fillRect(0, 0, 60, 40);
+      doc.innerHTML = '<p><br></p>';
+      insertImage(tiny.toDataURL('image/png'), 60, 40);
+      check('image-insert', !!doc.querySelector('img'));
+
+      /* find */
+      doc.innerHTML = '<p>Noor نور Noor</p>';
+      check('find-count', findCount('noor') === 2);
+      check('find-arabic', findCount('نور') === 1);
+      check('find-missing', findCount('zzz') === 0);
+
+      /* commands drive the editor */
+      check('cmd-registered', NoorCmd.has('doc.insertTable') && NoorCmd.has('doc.export'));
+      doc.innerHTML = '<p><br></p>';
+      await NoorCmd.run('doc.insertTable', { rows:2, cols:2 });
+      check('cmd-insert-table', doc.querySelectorAll('table tr').length === 2);
+      var hits = await NoorCmd.run('doc.find', { q:'zzz' });
+      check('cmd-find', hits === 0);
+
+      /* docx: build, then read the package back and check the formatting survived */
+      doc.innerHTML =
+        '<h1>عنوان رئيسي</h1>' +
+        '<p style="text-align:center"><b>عريض</b> ونص <span style="color:#ff0000;font-size:24px">ملون</span></p>' +
+        '<ul><li>أول</li><li>ثاني</li></ul>' +
+        '<ol><li>واحد</li><li>اثنان</li></ol>' +
+        '<table><tr><td>أ</td><td>ب</td></tr><tr><td>ج</td><td>د</td></tr></table>';
+      var img = document.createElement('img');
+      img.src = tiny.toDataURL('image/png');
+      img.setAttribute('data-w', '60'); img.setAttribute('data-h', '40');
+      doc.appendChild(img);
+      var blob = await buildDocx();
+      check('docx-blob', blob instanceof Blob && blob.size > 3000);
+      var zip = await JSZip.loadAsync(blob);
+      check('docx-has-document', !!zip.file('word/document.xml'));
+      check('docx-has-styles', !!zip.file('word/styles.xml'));
+      check('docx-has-content-types', !!zip.file('[Content_Types].xml'));
+      check('docx-has-rels', !!zip.file('word/_rels/document.xml.rels'));
+      var xml = await zip.file('word/document.xml').async('string');
+      check('docx-text', xml.indexOf('عنوان رئيسي') > 0);
+      check('docx-bold', /<w:b\/>/.test(xml));
+      check('docx-color', /<w:color w:val="FF0000"\/>/.test(xml));
+      check('docx-size', /<w:sz w:val="48"\/>/.test(xml));
+      check('docx-align', /<w:jc w:val="center"\/>/.test(xml));
+      check('docx-heading-style', /<w:pStyle w:val="Heading1"\/>/.test(xml));
+      check('docx-list-prefix', xml.indexOf('• ') > 0 && xml.indexOf('1. ') > 0);
+      check('docx-table', /<w:tbl>/.test(xml) && (xml.match(/<w:tc>/g) || []).length === 4);
+      check('docx-image', /<w:drawing>/.test(xml) && /r:embed="rId2"/.test(xml));
+      check('docx-media', !!zip.file('word/media/image1.png'));
+      var rels = await zip.file('word/_rels/document.xml.rels').async('string');
+      check('docx-image-rel', /Target="media\/image1.png"/.test(rels));
+      var ct = await zip.file('[Content_Types].xml').async('string');
+      check('docx-content-types-png', /Extension="png"/.test(ct));
+
+      /* v3.33.84: a list the browser nested inside a paragraph, and inside an item,
+       * plus italic and underline, must survive the writer */
+      var pp = document.createElement('p');
+      pp.appendChild(document.createTextNode('مقدمة '));
+      var ulx = document.createElement('ul');
+      var li1 = document.createElement('li'); li1.innerHTML = 'بند أول <b>عريض</b>';
+      var li2 = document.createElement('li'); li2.innerHTML = 'بند ثاني <i>مائل</i> <u>تحته خط</u>';
+      var sub = document.createElement('ul');
+      var sli = document.createElement('li'); sli.textContent = 'بند فرعي';
+      sub.appendChild(sli); li2.appendChild(sub);
+      ulx.appendChild(li1); ulx.appendChild(li2);
+      pp.appendChild(ulx);
+      doc.innerHTML = '';
+      doc.appendChild(pp);
+      var p2 = document.createElement('p'); p2.textContent = 'نص عادي'; doc.appendChild(p2);
+      var olx = document.createElement('ol');
+      var o1 = document.createElement('li'); o1.textContent = 'أول مرقّم';
+      var o2 = document.createElement('li'); o2.textContent = 'ثاني مرقّم';
+      olx.appendChild(o1); olx.appendChild(o2); doc.appendChild(olx);
+      var b2 = await buildDocx();
+      var z2 = await JSZip.loadAsync(b2);
+      var x2 = await z2.file('word/document.xml').async('string');
+      check('docx-nested-bullet-text', x2.indexOf('بند أول') > 0 && x2.indexOf('بند ثاني') > 0);
+      check('docx-nested-bullet-deep', x2.indexOf('بند فرعي') > 0);
+      check('docx-nested-bullet-marker', (x2.match(/• /g) || []).length >= 3);
+      check('docx-nested-para-kept', x2.indexOf('مقدمة') > 0 && x2.indexOf('نص عادي') > 0);
+      check('docx-italic', /<w:i\/>/.test(x2));
+      check('docx-underline', /<w:u w:val="single"\/>/.test(x2));
+      check('docx-numbered', /<w:t xml:space="preserve">1\. <\/w:t>/.test(x2) && /<w:t xml:space="preserve">2\. <\/w:t>/.test(x2) && x2.indexOf('أول مرقّم') > 0 && x2.indexOf('ثاني مرقّم') > 0);
+      check('docx-nested-indent', /<w:ind w:right="720"\/>/.test(x2));
+      check('docx-sectPr', /<w:sectPr>/.test(xml));
+      check('docx-bidi', /<w:bidi\/>/.test(xml) && /<w:rtl\/>/.test(xml));
+      check('docx-xml-valid', !new DOMParser().parseFromString(xml, 'application/xml').querySelector('parsererror'));
+
+      /* nested table inside a div + Arabic paragraph direction */
+      doc.innerHTML = '<div><p>قبل الجدول</p><table><tr><td>أ</td><td>ب</td></tr><tr><td><table><tr><td>داخلي</td><td>٢</td></tr></table></td><td>ج</td></tr></table><p>بعد الجدول</p></div>';
+      var nb = await buildDocx();
+      var nzip = await JSZip.loadAsync(nb);
+      var nxml = await nzip.file('word/document.xml').async('string');
+      check('docx-nested-table', (nxml.match(/<w:tbl>/g) || []).length === 2);
+      check('docx-nested-cells', (nxml.match(/<w:tc>/g) || []).length === 6);
+      check('docx-nested-keeps-text', nxml.indexOf('داخلي') > 0 && nxml.indexOf('قبل الجدول') > 0 && nxml.indexOf('بعد الجدول') > 0);
+      check('docx-nested-bidi', /<w:bidi\/>/.test(nxml) && /<w:bidiVisual\/>/.test(nxml) && /<w:tblGrid>/.test(nxml));
+      check('docx-nested-xml-valid', !new DOMParser().parseFromString(nxml, 'application/xml').querySelector('parsererror'));
+
+      /* inline autoformat: typing markers, no prompt box */
+      doc.innerHTML = '<p id="af1"># عنوان بالكتابة</p>';
+      sel(doc.querySelector('#af1'));
+      caretTo(doc.querySelector('#af1'));
+      autoformatAtCaret();
+      check('auto-hash-heading', !!doc.querySelector('h1') && doc.querySelector('h1').textContent === 'عنوان بالكتابة');
+      doc.innerHTML = '<p id="af2">- بند أول</p>';
+      caretTo(doc.querySelector('#af2'));
+      autoformatAtCaret();
+      check('auto-bullet', !!doc.querySelector('ul li') && doc.querySelector('ul li').textContent === 'بند أول');
+      doc.innerHTML = '<p id="af3">1. بند مرقم</p>';
+      caretTo(doc.querySelector('#af3'));
+      autoformatAtCaret();
+      check('auto-number', !!doc.querySelector('ol li') && doc.querySelector('ol li').textContent === 'بند مرقم');
+      doc.innerHTML = '<p id="af4">| الاسم | التاريخ | المبلغ |</p>';
+      caretTo(doc.querySelector('#af4'));
+      autoformatAtCaret();
+      check('auto-pipe-table', doc.querySelectorAll('table tr').length === 1 && doc.querySelectorAll('table td').length === 3);
+      check('auto-pipe-cells', doc.querySelector('table td').textContent === 'الاسم');
+      check('auto-pipe-caret-after', !!doc.querySelector('p') && !doc.querySelector('#af4'));
+      doc.innerHTML = '<p id="af5">الشروط والأحكام:</p>';
+      caretTo(doc.querySelector('#af5'));
+      colonToSubhead();
+      check('auto-colon-subhead', !!doc.querySelector('h3') && doc.querySelector('h3').textContent === 'الشروط والأحكام');
+      check('auto-colon-next-p', doc.querySelector('h3').nextElementSibling.tagName === 'P');
+      doc.innerHTML = '<p id="af6">- مدة الإيجار: سنة قابلة للتجديد</p>';
+      caretTo(doc.querySelector('#af6'));
+      check('auto-midline-colon-safe', colonToSubhead() === false && !!doc.querySelector('#af6') && doc.querySelector('#af6').textContent.indexOf('سنة قابلة للتجديد') > 0);
+      doc.innerHTML = '<p id="af6b">نص عادي بدون علامة</p>';
+      caretTo(doc.querySelector('#af6b'));
+      check('auto-no-false-positive', autoformatAtCaret() === false && !!doc.querySelector('#af6b'));
+
+      /* autoformat inside lists: strip the typed marker, real ol, clean break-out */
+      doc.innerHTML = '<ul><li id="l1">- مدة الإيجار سنة</li><li id="l2">- الإيجار الشهري</li></ul>';
+      caretTo(doc.querySelector('#l1'));
+      autoformatAtCaret();
+      check('auto-list-strip', doc.querySelector('#l1').textContent === 'مدة الإيجار سنة' && doc.querySelectorAll('ul li').length === 2);
+      check('auto-list-strip-sibling', doc.querySelector('#l2').textContent === '- الإيجار الشهري');
+
+      doc.innerHTML = '<ul><li id="n1">1. الدفعة الأولى</li><li id="n2">2. الصيانة</li></ul>';
+      caretTo(doc.querySelector('#n1'));
+      autoformatAtCaret();
+      check('auto-list-to-ol', !!doc.querySelector('ol') && doc.querySelectorAll('ol li').length === 2);
+      check('auto-list-ol-strip', doc.querySelectorAll('ol li')[0].textContent === 'الدفعة الأولى' && doc.querySelectorAll('ol li')[1].textContent === 'الصيانة');
+
+      doc.innerHTML = '<ul><li>- بند نقطي</li><li id="s2">1. أول مرقم</li><li id="s3">2. ثاني مرقم</li></ul>';
+      caretTo(doc.querySelector('#s2'));
+      autoformatAtCaret();
+      check('auto-ul-to-ol-split', doc.querySelectorAll('ul li').length === 1 && doc.querySelectorAll('ol li').length === 2);
+      check('auto-ul-to-ol-order', doc.querySelector('ul').nextElementSibling.tagName === 'OL');
+      check('auto-ul-to-ol-text', doc.querySelectorAll('ol li')[0].textContent === 'أول مرقم' && doc.querySelectorAll('ol li')[1].textContent === 'ثاني مرقم');
+
+      doc.innerHTML = '<ul><li>بند باقٍ</li><li id="hx"># عنوان جديد</li></ul>';
+      caretTo(doc.querySelector('#hx'));
+      autoformatAtCaret();
+      check('auto-break-heading', !!doc.querySelector('h1') && doc.querySelector('h1').textContent === 'عنوان جديد');
+      check('auto-break-heading-keeps-list', doc.querySelectorAll('ul li').length === 1 && doc.querySelector('ul li').textContent === 'بند باقٍ');
+      check('auto-break-heading-order', doc.querySelector('ul').nextElementSibling.tagName === 'H1');
+
+      doc.innerHTML = '<ul><li id="tbx">| الاسم | القيمة |</li></ul>';
+      caretTo(doc.querySelector('#tbx'));
+      autoformatAtCaret();
+      check('auto-break-table', !!doc.querySelector('table') && doc.querySelectorAll('table td').length === 2);
+      check('auto-break-table-list-gone', !doc.querySelector('ul'));
+      check('auto-break-table-caret-p', doc.querySelector('table').nextElementSibling.tagName === 'P');
+
+      doc.innerHTML = '<ol><li id="sx">الشروط والأحكام:</li></ol>';
+      caretTo(doc.querySelector('#sx'));
+      colonToSubhead();
+      check('auto-break-subhead', !!doc.querySelector('h3') && doc.querySelector('h3').textContent === 'الشروط والأحكام');
+      check('auto-break-subhead-list-gone', !doc.querySelector('ol'));
+
+      /* consecutive pipe rows join the same table */
+      doc.innerHTML = '<table><tr><td>أ</td></tr></table><p id="pr1">| ب | ج |</p>';
+      caretTo(doc.querySelector('#pr1'));
+      autoformatAtCaret();
+      check('auto-pipe-appends-row', doc.querySelectorAll('table').length === 1 && doc.querySelectorAll('table tr').length === 2);
+      check('auto-pipe-appends-cells', doc.querySelectorAll('table tr')[1].children.length === 2);
+      check('auto-pipe-tidy-after', doc.querySelectorAll('p').length === 1);
+      doc.innerHTML = '<table><tr><td>أ</td></tr></table><p><br></p><p id="pr2">| د | هـ |</p>';
+      caretTo(doc.querySelector('#pr2'));
+      autoformatAtCaret();
+      check('auto-pipe-appends-across-empty-p', doc.querySelectorAll('table').length === 1 && doc.querySelectorAll('table tr').length === 2);
+      doc.innerHTML = '<p id="pr3">| أول | صف |</p>';
+      caretTo(doc.querySelector('#pr3'));
+      autoformatAtCaret();
+      check('auto-pipe-first-row-new-table', doc.querySelectorAll('table').length === 1 && doc.querySelectorAll('table tr').length === 1);
+
+      /* v3.33.80: templates, fill-in fields, TOC, replace, header/footer */
+      doc.innerHTML = '';
+      check('tpl-count', NOOR_DOC80.templates.length === 7);
+      NOOR_DOC80.applyTemplate('lease');
+      check('tpl-lease-inserted', doc.innerHTML.indexOf('عقد إيجار') > 0 && doc.querySelectorAll('.nf').length >= 8);
+      check('tpl-lease-fields', doc.querySelectorAll('.nf')[0].textContent.length > 0);
+      check('tpl-lease-headings', doc.querySelectorAll('h2').length >= 5);
+      check('tpl-first-field-focused', window.getSelection().toString().length > 0);
+      doc.innerHTML = '<h1>عنوان أول</h1><p>نص</p><h2>عنوان ثاني</h2><p>نص</p>';
+      check('toc-items', (NOOR_DOC80.buildTOC().match(/<li/g) || []).length === 2);
+      NOOR_DOC80.insertTOC();
+      check('toc-inserted', !!doc.querySelector('ul.toc') && doc.querySelectorAll('ul.toc li').length === 2);
+      check('toc-page-number', /<span>\d+<\/span>/.test(doc.querySelector('ul.toc li').innerHTML));
+      check('toc-order', doc.firstElementChild.tagName === 'H2' && doc.firstElementChild.textContent === 'المحتويات' && doc.children[1].tagName === 'UL');
+      doc.innerHTML = '<p>Noor نور Noor</p>';
+      check('replace-all', NOOR_DOC80.replaceAllText('Noor', 'Nour') === 2 && doc.innerHTML.indexOf('Nour') > 0 && doc.innerHTML.indexOf('Noor') < 0);
+      check('replace-arabic', NOOR_DOC80.replaceAllText('نور', 'ضياء') === 1 && doc.innerHTML.indexOf('ضياء') > 0);
+      check('replace-empty', NOOR_DOC80.replaceAllText('', 'x') === 0);
+      META.header = 'شركة نور'; META.footer = 'سري'; META.pageNumbers = true;
+      NOOR_DOC80.renderHF();
+      check('hf-rendered', document.getElementById('pageHdr').textContent === 'شركة نور' && document.getElementById('pageFtr').textContent === 'سري');
+      doc.innerHTML = '<h1>عنوان رئيسي</h1><p>نص</p>';
+      var hfb = await buildDocx();
+      var hfz = await JSZip.loadAsync(hfb);
+      check('docx-hf-parts', !!hfz.file('word/header1.xml') && !!hfz.file('word/footer1.xml'));
+      var hfx = await hfz.file('word/footer1.xml').async('string');
+      check('docx-page-field', /<w:instrText[^>]*>\s*PAGE\s*<\/w:instrText>/.test(hfx));
+      var hfd = await hfz.file('word/document.xml').async('string');
+      check('docx-hf-refs', /<w:headerReference/.test(hfd) && /<w:footerReference/.test(hfd));
+      var hfrels = await hfz.file('word/_rels/document.xml.rels').async('string');
+      check('docx-hf-rels', /Target="header1.xml"/.test(hfrels) && /Target="footer1.xml"/.test(hfrels));
+      check('docx-hf-xml-valid', !new DOMParser().parseFromString(hfx, 'application/xml').querySelector('parsererror'));
+      META.header = ''; META.footer = ''; META.pageNumbers = false; NOOR_DOC80.renderHF();
+
+      /* export registry */
+      doc.innerHTML = '<h1>عنوان رئيسي</h1><p>نص للتصدير</p>';
+      check('export-registered', NoorExport.has('docx') && NoorExport.has('html') && NoorExport.has('txt'));
+      var hb = await NoorExport.build('html', serialize());
+      var htext = await hb.text();
+      check('html-export', htext.indexOf('<!DOCTYPE html>') === 0 && htext.indexOf('dir="rtl"') > 0);
+      var tb = await NoorExport.build('txt', serialize());
+      check('txt-export', (await tb.text()).indexOf('عنوان رئيسي') >= 0);
+
+      /* persistence: save, version, restore */
+      el('title').textContent = 'اختبار الحفظ';
+      doc.innerHTML = '<p>محتوى محفوظ</p>';
+      await NoorStore.put(KEY, serialize(), { name:'اختبار' });
+      await NoorStore.saveVersion(KEY, serialize(), 'اختبار');
+      var rec = await NoorStore.get(KEY);
+      check('store-saved', !!rec && rec.data.title === 'اختبار الحفظ');
+      var vs = await NoorStore.versions(KEY);
+      check('store-version', vs.length >= 1);
+      doc.innerHTML = '<p>تغيير غير محفوظ</p>';
+      restore(rec);
+      check('store-restore', doc.innerHTML.indexOf('محتوى محفوظ') > 0);
+      check('autosave-wired', !!auto && typeof auto.touch === 'function');
+
+      /* toolbar reflects state */
+      doc.innerHTML = '<p><b id="bp">عريض</b></p>';
+      sel(doc.querySelector('#bp'));
+      refreshToolbarState();
+      check('toolbar-state', document.querySelector('[data-cmd="bold"]').classList.contains('on'));
+
+      /* v3.33.73: free text -> formatted document */
+      check('ai-button', !!el('btnAi'));
+      check('ai-prompt-box', !!el('aiText') && !!el('aiBuild'));
+      check('ai-hook', typeof window.NOOR_AI === 'function');
+      var sample = '# عقد إيجار شقة\n# البنود\n- مدة العقد سنة\n- الإيجار 3000 جنيه شهريًا\n1. يدفع المستأجر أول كل شهر\n2. الصيانة على المستأجر\n| البند | القيمة |\n| الإيجار | 3000 |';
+      var fmt = formatLocal(sample);
+      check('fmt-heading', /<h1>عقد إيجار شقة<\/h1>/.test(fmt));
+      check('fmt-bullets', /<ul><li>مدة العقد سنة<\/li>/.test(fmt));
+      check('fmt-numbers', /<ol><li>يدفع المستأجر/.test(fmt));
+      check('fmt-table', /<table><tr><th>البند<\/th>/.test(fmt));
+      doc.innerHTML = '';
+      doc.innerHTML = '';
+      var built = await buildFromPrompt('# عقد إيجار شقة\n- مدة العقد سنة\n- الإيجار 3000');
+      check('ai-build-inserts', doc.querySelectorAll('ul li').length === 2 && /عقد إيجار شقة/.test(doc.innerText));
+      check('ai-build-returns-html', typeof built === 'string' && built.length > 10);
+      var cmdHtml = await NoorCmd.run('doc.fromPrompt', { text:'# عنوان\n- نقطة' });
+      check('cmd-from-prompt', /<h1>عنوان<\/h1>/.test(cmdHtml));
+      check('ai-info-note', (el('aiInfo').textContent || '').indexOf('كلمة') > 0);
+      finish();
+    } catch(e){
+      out.textContent = 'selftest error: ' + (e && e.stack ? e.stack : e);
+      document.title = 'SELFTEST ERROR';
+    }
+  }, 200);
+}
+})();
+</script>
+</body>
+</html>
