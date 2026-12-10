@@ -89,6 +89,16 @@ function addPart(name,body,on){
 }
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+/* Latin runs are wrapped in an isolated left-to-right span. Two reasons, both
+   deliberate departures from plain browser bidi:
+   1. A period or question mark that ends a Latin run would otherwise take the
+      paragraph direction and land at the far side of the run, as in
+      ".He plays football every day" instead of "He plays football every day.".
+   2. A long Latin run mixed into an Arabic paragraph could be broken inside a
+      word at the line edge.
+   Isolation fixes both. It is invisible in the printed page. Do not remove it
+   without re-checking a line like "مثال: He plays football every day." */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 /* Deliberate departure from plain browser bidi. Left alone, the browser puts a
    period or question mark that ends a Latin run at the far side of that run
    (it takes the paragraph direction). Appending an invisible left-to-right mark
@@ -98,8 +108,9 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function fixRuns(t){
   return t.split(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)/).map(function(seg){
     if(!/[A-Za-z]/.test(seg)) return seg;
-    var tail=(seg.match(/\s*$/)||[''])[0];
-    return seg.slice(0,seg.length-tail.length)+'\u200E'+tail;
+    var m=seg.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if(!m || !m[2]) return seg;
+    return m[1]+'<span dir="ltr" style="unicode-bidi:isolate">'+m[2]+'</span>'+m[3];
   }).join('');
 }
 
@@ -113,10 +124,10 @@ function build(){
   if(title) html+='<div class="doc-title">'+esc(title)+'</div>';
   parts.forEach(function(p){
     if(!p.on) return;
-    if(p.name.trim()) html+='<h3>'+esc(fixRuns(p.name.trim()))+'</h3>';
+    if(p.name.trim()) html+='<h3>'+fixRuns(esc(p.name.trim()))+'</h3>';
     p.body.split(/\n+/).forEach(function(par){
       var t=par.trim();
-      if(t) html+='<p>'+esc(fixRuns(t))+'</p>';
+      if(t) html+='<p>'+fixRuns(esc(t))+'</p>';
     });
   });
   if(brand) html+='<div class="brand">'+esc(brand)+'</div>';
