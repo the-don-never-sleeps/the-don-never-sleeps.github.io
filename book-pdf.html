@@ -179,7 +179,7 @@ function firstStrong(t){
   }
   return 'rtl';
 }
-function isHeading(s){ const t=s.trim(); return t.length>0 && t.length<46 && !/[.؟!،]$/.test(t); }
+function isHeading(s){ const t=s.trim(); return t.length>0 && t.length<46 && !/[.؟!?،:;]$/.test(t); }
 
 function renderPages(){
   const fs=parseInt($('fsize').value,10)||34;
