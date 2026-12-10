@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملخص ← PDF</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font-family:system-ui,Tahoma,'Segoe UI',sans-serif;font-size:17px;line-height:1.5;background:#f1f6fc;color:#16202b;max-width:760px;margin-inline:auto}
+h1{font-size:1.5rem;margin:6px 0 4px}
+.sub{color:#41566f;margin:0 0 14px}
+.step{background:#fff;border:1px solid #c6d4e6;border-radius:16px;padding:14px;margin:14px 0}
+.step h2{display:flex;align-items:center;gap:10px;font-size:1.1rem;margin:0 0 10px}
+.step h2 b{flex:none;width:32px;height:32px;border-radius:50%;background:#1a4a96;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+textarea,input,select{font:inherit;width:100%;padding:12px;border:2px solid #c6d4e6;border-radius:12px;background:#fff;min-height:52px}
+textarea{min-height:170px;resize:vertical}
+label{display:block;margin:12px 0 6px;font-weight:700;color:#1a4a96}
+button{font:inherit;min-height:52px;padding:0 16px;border:2px solid #c6d4e6;border-radius:12px;background:#fff;color:#16202b;cursor:pointer}
+button.go{background:#1a4a96;color:#fff;border-color:#1a4a96;width:100%;font-weight:700;font-size:1.05rem;margin-top:10px;display:block;text-align:center;text-decoration:none;line-height:48px}
+button:active{transform:scale(.99)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.note{color:#41566f;font-size:.9rem;margin:8px 0}
+.part{display:flex;gap:8px;align-items:flex-start;border:1px solid #dbe5f1;border-radius:12px;padding:10px;margin:8px 0;background:#fbfdff}
+.part.off{opacity:.45}
+.part .tick{flex:none;width:26px;height:26px;margin-top:2px}
+.part .body{flex:1;min-width:0}
+.part .name{font-weight:700;word-break:break-word}
+.part .meta{color:#5a6d85;font-size:.85rem;margin-top:2px}
+.part .mv{flex:none;display:flex;flex-direction:column;gap:6px}
+.part .mv button{min-height:38px;width:44px;padding:0;font-size:1rem}
+#prev{width:100%;height:auto;border:1px solid #c6d4e6;border-radius:10px;margin-top:8px;display:none}
+#msg.err{color:#8a2b2b;font-weight:700}
+#msg.ok{color:#1a6b3a;font-weight:700}
+@media (max-width:420px){body{padding:10px;font-size:16px}.step{padding:12px}.part .mv button{width:40px}}
+</style></head>
+<body>
+<h1>ملخص ← PDF</h1>
+<p class="sub">الصق الملخص، اختار الأجزاء اللي عايزها، ونزّل ملف PDF. كل حاجة بتحصل على الموبايل، مفيش رفع ولا سيرفر.</p>
+
+<section class="step"><h2><b>١</b> الصق الملخص</h2>
+<textarea id="src" placeholder="الصق هنا نص الملخص. سيب سطر فاضي بين كل جزء وعنوانه."></textarea>
+<button class="go" id="split" type="button">قسّم النص</button>
+<p class="note" id="smsg" role="status"></p>
+</section>
+
+<section class="step"><h2><b>٢</b> اختار الأجزاء</h2>
+<div class="row"><button id="all" type="button">حدد الكل</button><button id="none" type="button">شيل الكل</button><span class="note" id="cnt"></span></div>
+<div id="list"></div>
+</section>
+
+<section class="step"><h2><b>٣</b> الشكل</h2>
+<label for="title">عنوان الملف</label><input id="title" placeholder="مثال: مراجعة الإنجليزي — الوحدة الأولى">
+<label for="brand">اسم تحت كل صفحة (اختياري)</label><input id="brand" placeholder="مثال: سكينة">
+<label for="fsize">حجم الخط</label><select id="fsize"><option value="30">صغير</option><option value="34" selected>عادي</option><option value="40">كبير</option></select>
+</section>
+
+<section class="step"><h2><b>٤</b> نزّل الـ PDF</h2>
+<p class="note" id="msg" role="status"></p>
+<canvas id="prev"></canvas>
+<button class="go" id="go" type="button">اعمل PDF</button>
+<a id="dl" class="go" hidden download="summary.pdf">نزّل الملف</a>
+<p class="note">لو التحميل ماظهرش، اضغط على الصورة مطولاً واختار حفظ.</p>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let parts=[];
+
+function splitText(raw){
+  const t=raw.replace(/\r/g,'').trim();
+  if(!t) return [];
+  let blocks=t.split(/\n\s*\n+/).map(s=>s.trim()).filter(Boolean);
+  if(blocks.length<2){
+    const lines=t.split('\n');const out=[];let cur=null;
+    lines.forEach(l=>{
+      const s=l.trim();
+      const head=/^(?:#+|\d+[\.\)\-–]|[٠-٩]+[\.\)])\s*\S/.test(s) || (s.length>0 && s.length<48 && /[:：]$/.test(s));
+      if(head){ if(cur&&cur.body.trim()) out.push(cur); cur={title:s.replace(/[:：]$/,''),body:''}; }
+      else { if(!cur) cur={title:'الجزء ١',body:''}; cur.body+=(cur.body?'\n':'')+l; }
+    });
+    if(cur&&cur.body.trim()) out.push(cur);
+    if(out.length>1) blocks=out.map(o=>o.title+'\n'+o.body);
+  }
+  return blocks.map((b,i)=>{
+    const lines=b.split('\n');
+    const first=lines[0].trim();
+    const rest=lines.slice(1).join('\n').trim();
+    if(rest && first.length<=80) return {title:first,body:rest,on:true};
+    return {title:'الجزء '+(i+1),body:b.trim(),on:true};
+  });
+}
+
+function words(s){return (s.trim().match(/[^\s]+/g)||[]).length}
+
+function renderList(){
+  const box=$('list'); box.innerHTML='';
+  if(!parts.length){ box.innerHTML='<p class="note">مفيش أجزاء لسه. الصق النص واضغط «قسّم النص».</p>'; updateCount(); return; }
+  parts.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='part'+(p.on?'':' off');
+    const tick=document.createElement('input');
+    tick.type='checkbox'; tick.className='tick'; tick.checked=p.on;
+    tick.setAttribute('aria-label','اختار '+p.title);
+    tick.onchange=()=>{p.on=tick.checked; d.className='part'+(p.on?'':' off'); updateCount()};
+    const body=document.createElement('div'); body.className='body';
+    const nm=document.createElement('div'); nm.className='name'; nm.textContent=p.title;
+    const mt=document.createElement('div'); mt.className='meta';
+    mt.textContent=words(p.body)+' كلمة · '+p.body.slice(0,60).replace(/\s+/g,' ')+(p.body.length>60?'…':'');
+    body.appendChild(nm); body.appendChild(mt);
+    const mv=document.createElement('div'); mv.className='mv';
+    const up=document.createElement('button'); up.type='button'; up.textContent='▲'; up.setAttribute('aria-label','اطلع');
+    up.disabled=(i===0); up.onclick=()=>{const x=parts.splice(i,1)[0];parts.splice(i-1,0,x);renderList()};
+    const dn=document.createElement('button'); dn.type='button'; dn.textContent='▼'; dn.setAttribute('aria-label','انزل');
+    dn.disabled=(i===parts.length-1); dn.onclick=()=>{const x=parts.splice(i,1)[0];parts.splice(i+1,0,x);renderList()};
+    mv.appendChild(up); mv.appendChild(dn);
+    d.appendChild(tick); d.appendChild(body); d.appendChild(mv);
+    box.appendChild(d);
+  });
+  updateCount();
+}
+
+function updateCount(){
+  const on=parts.filter(p=>p.on);
+  $('cnt').textContent=parts.length? (on.length+' من '+parts.length+' جزء مختار · '+on.reduce((n,p)=>n+words(p.body),0)+' كلمة') : '';
+}
+
+$('split').onclick=()=>{
+  parts=splitText($('src').value);
+  renderList();
+  $('smsg').textContent = parts.length? ('اتقسم لـ '+parts.length+' جزء. شيل علامة أي جزء مش عايزه.') : 'الصق نص الأول.';
+};
+$('all').onclick=()=>{parts.forEach(p=>p.on=true);renderList()};
+$('none').onclick=()=>{parts.forEach(p=>p.on=false);renderList()};
+const PW=1240, PH=1754, MG=100, DPI=150;
+const mcv=document.createElement('canvas'); mcv.width=10; mcv.height=10;
+const mctx=mcv.getContext('2d');
+const FF="system-ui,Tahoma,'Segoe UI','Noto Naskh Arabic',sans-serif";
+
+function wrap(ctx,text,font,maxW){
+  ctx.font=font;
+  const out=[]; const paras=text.split('\n');
+  paras.forEach(raw=>{
+    const s=raw.replace(/\s+$/,'');
+    if(!s.trim()){ out.push(''); return; }
+    const w=s.trim().split(/\s+/);
+    let line='';
+    for(let i=0;i<w.length;i++){
+      const test=line? line+' '+w[i] : w[i];
+      if(ctx.measureText(test).width<=maxW || !line) line=test;
+      else { out.push(line); line=w[i]; }
+    }
+    if(line) out.push(line);
+  });
+  return out;
+}
+
+function isHeading(s){ const t=s.trim(); return t.length>0 && t.length<46 && !/[.؟!،]$/.test(t); }
+
+function renderPages(){
+  const fs=parseInt($('fsize').value,10)||34;
+  const lh=Math.round(fs*1.9);
+  const maxW=PW-MG*2;
+  const chosen=parts.filter(p=>p.on);
+  const title=$('title').value.trim();
+  const brand=$('brand').value.trim();
+  const pages=[]; let cv=null, ctx=null, y=0;
+
+  function newPage(){
+    cv=document.createElement('canvas'); cv.width=PW; cv.height=PH;
+    ctx=cv.getContext('2d');
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,PW,PH);
+    ctx.direction='rtl'; ctx.textAlign='right'; ctx.textBaseline='top';
+    pages.push({cv,ctx}); y=MG;
+    if(pages.length===1 && title){
+      ctx.fillStyle='#1a4a96'; ctx.font='700 52px '+FF;
+      ctx.fillText(title, PW-MG, y);
+      y+=72;
+      ctx.strokeStyle='#c6d4e6'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(MG,y); ctx.lineTo(PW-MG,y); ctx.stroke();
+      y+=44;
+    }
+  }
+  newPage();
+  chosen.forEach(p=>{
+    // part title
+    ctx.fillStyle='#1a4a96'; ctx.font='700 '+Math.round(fs*1.25)+'px '+FF;
+    const tl=wrap(ctx,p.title,'700 '+Math.round(fs*1.25)+'px '+FF,maxW);
+    tl.forEach(l=>{ if(y+lh*1.3>PH-MG-60) newPage(); ctx.fillText(l,PW-MG,y); y+=Math.round(lh*1.3); });
+    y+=6;
+    ctx.fillStyle='#16202b';
+    const lines=wrap(ctx,p.body,'400 '+fs+'px '+FF,maxW);
+    lines.forEach(l=>{
+      const head=isHeading(l);
+      const f=head? '700 '+(fs+1)+'px '+FF : '400 '+fs+'px '+FF;
+      if(y+lh>PH-MG-60){ newPage(); ctx.fillStyle='#16202b'; }
+      ctx.font=f;
+      ctx.fillStyle=head?'#1a4a96':'#16202b';
+      ctx.fillText(l,PW-MG,y);
+      y+=lh;
+    });
+    y+=Math.round(lh*0.7);
+  });
+  // footers
+  pages.forEach((pg,i)=>{
+    pg.ctx.fillStyle='#5a6d85'; pg.ctx.font='400 26px '+FF; pg.ctx.textAlign='center';
+    pg.ctx.fillText((brand? brand+' · ':'')+'صفحة '+(i+1)+' من '+pages.length, PW/2, PH-58);
+    pg.ctx.textAlign='right';
+  });
+  return pages;
+}
+
+function jpegBytes(cv){
+  const url=cv.toDataURL('image/jpeg',0.88);
+  const b=atob(url.split(',')[1]);
+  const u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+  return u;
+}
+
+function buildPdf(imgs){
+  const out=[]; let total=0;
+  const putS=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;out.push(a);total+=a.length};
+  const putB=b=>{out.push(b);total+=b.length};
+  const offs=[];
+  putS('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n=imgs.length, N=2+n*3;
+  const begin=i=>{offs[i]=total;putS(i+' 0 obj\n')};
+  begin(1); putS('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  let kids='';
+  for(let i=0;i<n;i++) kids+=(3+i*3)+' 0 R ';
+  begin(2); putS('<< /Type /Pages /Kids ['+kids+'] /Count '+n+' >>\nendobj\n');
+  for(let i=0;i<n;i++){
+    const p=3+i*3, c=p+1, im=p+2;
+    begin(p); putS('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>\nendobj\n');
+    const cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+    begin(c); putS('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n');
+    begin(im); putS('<< /Type /XObject /Subtype /Image /Width '+PW+' /Height '+PH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+imgs[i].length+' >>\nstream\n');
+    putB(imgs[i]); putS('\nendstream\nendobj\n');
+  }
+  const xref=total;
+  let x='xref\n0 '+(N+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<=N;i++) x+=('0000000000'+offs[i]).slice(-10)+' 00000 n \n';
+  putS(x+'trailer\n<< /Size '+(N+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  const buf=new Uint8Array(total); let k=0;
+  out.forEach(a=>{buf.set(a,k);k+=a.length});
+  return buf;
+}
+
+$('go').onclick=()=>{
+  const msg=$('msg'); msg.className='note'; msg.textContent='';
+  const chosen=parts.filter(p=>p.on);
+  if(!chosen.length){ msg.className='note err'; msg.textContent='اختار جزء واحد على الأقل الأول.'; return; }
+  try{
+    const pages=renderPages();
+    const imgs=pages.map(p=>jpegBytes(p.cv));
+    const pdf=buildPdf(imgs);
+    const blob=new Blob([pdf],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=$('dl'); a.href=url; a.download=($('title').value.trim()||'ملخص')+'.pdf'; a.hidden=false;
+    const prev=$('prev'); prev.width=Math.round(PW*0.42); prev.height=Math.round(PH*0.42);
+    prev.getContext('2d').drawImage(pages[0].cv,0,0,prev.width,prev.height);
+    prev.style.display='block';
+    window.__pdf={bytes:pdf.length,pages:pages.length,parts:chosen.length};
+    let bin=''; for(let i=0;i<pdf.length;i++) bin+=String.fromCharCode(pdf[i]);
+    window.__pdfB64=btoa(bin);
+    msg.className='note ok';
+    msg.textContent='جاهز: '+pages.length+' صفحة، '+chosen.length+' جزء، '+Math.round(pdf.length/1024)+' كيلوبايت.';
+    a.click();
+  }catch(e){ msg.className='note err'; msg.textContent='حصلت مشكلة: '+e.message; }
+};
+</script>
+</body></html>
