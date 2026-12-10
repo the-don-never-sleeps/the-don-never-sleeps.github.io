@@ -21,11 +21,18 @@ button.ghost{background:#fff;color:var(--blue);border:1px solid var(--line)}
 .actions{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
 .hint{font-size:13px;color:#55636f;line-height:1.6}
 #out{margin:20px 0 60px}
-.sheet{background:#fff;max-width:210mm;margin:0 auto 18px;padding:16mm;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.sheet{background:#fff;width:210mm;max-width:100%;margin:0 auto 18px;padding:16mm;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .sheet .doc-title{font-size:24px;font-weight:700;color:var(--blue);text-align:center;margin:0 0 10mm;padding-bottom:6mm;border-bottom:2px solid var(--line)}
 .sheet h3{font-size:17px;color:var(--blue);margin:7mm 0 2mm}
 .sheet p{margin:0 0 3mm;font-size:15px;line-height:1.95}
 .sheet .brand{text-align:center;font-size:12px;color:#7b8794;margin-top:10mm}
+@media (max-width:820px){
+  .wrap{padding:12px}
+  .sheet{padding:8mm 6mm}
+  .sheet .doc-title{font-size:19px;margin-bottom:6mm}
+  .sheet h3{font-size:16px;margin:5mm 0 2mm}
+  .sheet p{font-size:14px;line-height:1.85}
+}
 @media print{
   body{background:#fff}
   .no-print{display:none!important}
@@ -82,6 +89,12 @@ function addPart(name,body,on){
 }
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+/* Deliberate departure from plain browser bidi. Left alone, the browser puts a
+   period or question mark that ends a Latin run at the far side of that run
+   (it takes the paragraph direction). Appending an invisible left-to-right mark
+   after each Latin run attaches the punctuation to its own run. The mark is a
+   format character: it does not print and it does not show. Do not remove it
+   without re-checking lines like "مثال: He plays football every day." */
 function fixRuns(t){
   return t.split(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)/).map(function(seg){
     if(!/[A-Za-z]/.test(seg)) return seg;
