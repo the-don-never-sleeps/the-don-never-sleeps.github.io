@@ -220,11 +220,12 @@ function drawBidi(ctx,line,base,font,y){
   ctx.textAlign='left';
   if(base==='ltr'){
     var x=MG;
-    segs.forEach(function(o){ ctx.fillText(o.s,x,y); x+=o.w; });
+    segs.forEach(function(o){ ctx.direction=(o.t==='R'?'rtl':'ltr'); ctx.fillText(o.s,x,y); x+=o.w; });
   } else {
     var x=PW-MG;
-    segs.forEach(function(o){ x-=o.w; ctx.fillText(o.s,x,y); });
+    segs.forEach(function(o){ x-=o.w; ctx.direction=(o.t==='R'?'rtl':'ltr'); ctx.fillText(o.s,x,y); });
   }
+  ctx.direction='rtl';
 }
 function renderPages(){
   const fs=parseInt($('fsize').value,10)||34;
