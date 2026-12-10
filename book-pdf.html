@@ -192,6 +192,40 @@ function firstStrong(t){
 }
 function isHeading(s){ const t=s.trim(); return t.length>0 && t.length<46 && !/[.؟!?،:;]$/.test(t); }
 
+function bidiSegs(line,base){
+  function cls(ch){ if(/[\u0590-\u08FF]/.test(ch)) return 'R'; if(/[A-Za-z0-9]/.test(ch)) return 'L'; return 'N'; }
+  var out=[],cur='',ct='';
+  for(var i=0;i<line.length;i++){
+    var t=cls(line[i]);
+    if(cur && t!==ct){ out.push({t:ct,s:cur}); cur=''; }
+    ct=t; cur+=line[i];
+  }
+  if(cur) out.push({t:ct,s:cur});
+  for(var i=0;i<out.length;i++){
+    if(out[i].t==='N'){
+      var prev='',next='';
+      for(var j=i-1;j>=0;j--){ if(out[j].t!=='N'){ prev=out[j].t; break; } }
+      for(var j=i+1;j<out.length;j++){ if(out[j].t!=='N'){ next=out[j].t; break; } }
+      out[i].t = prev || next || base;
+    }
+  }
+  var m=[];
+  out.forEach(function(o){ if(m.length && m[m.length-1].t===o.t) m[m.length-1].s+=o.s; else m.push({t:o.t,s:o.s}); });
+  return m;
+}
+function drawBidi(ctx,line,base,font,y){
+  ctx.font=font;
+  var segs=bidiSegs(line,base);
+  segs.forEach(function(o){ o.w=ctx.measureText(o.s).width });
+  ctx.textAlign='left';
+  if(base==='ltr'){
+    var x=MG;
+    segs.forEach(function(o){ ctx.fillText(o.s,x,y); x+=o.w; });
+  } else {
+    var x=PW-MG;
+    segs.forEach(function(o){ x-=o.w; ctx.fillText(o.s,x,y); });
+  }
+}
 function renderPages(){
   const fs=parseInt($('fsize').value,10)||34;
   const lh=Math.round(fs*1.9);
@@ -225,15 +259,14 @@ function renderPages(){
     ctx.fillStyle='#16202b';
     splitSentences(p.body).forEach(function(sent){
       const base=firstStrong(sent);
-      const lines=wrap(ctx,attachTrailing(sent),'400 '+fs+'px '+FF,maxW);
+      const lines=wrap(ctx,sent,'400 '+fs+'px '+FF,maxW);
       lines.forEach(l=>{
         const head=isHeading(l) && lines.length<3;
         const f=head? '700 '+(fs+1)+'px '+FF : '400 '+fs+'px '+FF;
         if(y+lh>PH-MG-60){ newPage(); ctx.fillStyle='#16202b'; }
         ctx.font=f;
         ctx.fillStyle=head?'#1a4a96':'#16202b';
-        if(base==='ltr'){ ctx.direction='ltr'; ctx.textAlign='left'; ctx.fillText(l,MG,y); ctx.direction='rtl'; ctx.textAlign='right'; }
-        else { ctx.fillText(l,PW-MG,y); }
+        drawBidi(ctx,l,base,f,y);
         y+=lh;
       });
     });
