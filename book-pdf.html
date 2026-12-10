@@ -200,7 +200,9 @@ function renderPages(){
       if(y+lh>PH-MG-60){ newPage(); ctx.fillStyle='#16202b'; }
       ctx.font=f;
       ctx.fillStyle=head?'#1a4a96':'#16202b';
-      ctx.fillText(l,PW-MG,y);
+      const lat=(l.match(/[A-Za-z]/g)||[]).length, ara=(l.match(/[\u0600-\u06FF]/g)||[]).length;
+      if(lat>ara){ ctx.direction='ltr'; ctx.textAlign='left'; ctx.fillText(l,MG,y); ctx.direction='rtl'; ctx.textAlign='right'; }
+      else { ctx.fillText(l,PW-MG,y); }
       y+=lh;
     });
     y+=Math.round(lh*0.7);
@@ -234,10 +236,11 @@ function buildPdf(imgs){
   let kids='';
   for(let i=0;i<n;i++) kids+=(3+i*3)+' 0 R ';
   begin(2); putS('<< /Type /Pages /Kids ['+kids+'] /Count '+n+' >>\nendobj\n');
+  const MBW=595, MBH=842;
   for(let i=0;i<n;i++){
     const p=3+i*3, c=p+1, im=p+2;
-    begin(p); putS('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>\nendobj\n');
-    const cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+    begin(p); putS('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+MBW+' '+MBH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>\nendobj\n');
+    const cs='q '+MBW+' 0 0 '+MBH+' 0 0 cm /Im0 Do Q';
     begin(c); putS('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n');
     begin(im); putS('<< /Type /XObject /Subtype /Image /Width '+PW+' /Height '+PH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+imgs[i].length+' >>\nstream\n');
     putB(imgs[i]); putS('\nendstream\nendobj\n');
