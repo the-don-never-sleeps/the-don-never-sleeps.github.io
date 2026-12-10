@@ -192,7 +192,7 @@ function firstStrong(t){
 }
 function isHeading(s){ const t=s.trim(); return t.length>0 && t.length<46 && !/[.؟!?،:;]$/.test(t); }
 
-function bidiSegs(line,base){
+function bidiSegs(line,base,noMerge){
   function cls(ch){ if(/[\u0590-\u08FF]/.test(ch)) return 'R'; if(/[A-Za-z0-9]/.test(ch)) return 'L'; return 'N'; }
   var out=[],cur='',ct='';
   for(var i=0;i<line.length;i++){
@@ -209,23 +209,25 @@ function bidiSegs(line,base){
       out[i].t = prev || next || base;
     }
   }
+  if(noMerge) return out;
   var m=[];
   out.forEach(function(o){ if(m.length && m[m.length-1].t===o.t) m[m.length-1].s+=o.s; else m.push({t:o.t,s:o.s}); });
   return m;
 }
 function drawBidi(ctx,line,base,font,y){
   ctx.font=font;
-  var segs=bidiSegs(line,base);
+  var segs=bidiSegs(line,base,true);
   segs.forEach(function(o){ o.w=ctx.measureText(o.s).width });
+  var order=(base==='rtl')? segs.slice().reverse() : segs;
+  var x=(base==='rtl')? PW-MG : MG;
   ctx.textAlign='left';
-  if(base==='ltr'){
-    var x=MG;
-    segs.forEach(function(o){ ctx.direction=(o.t==='R'?'rtl':'ltr'); ctx.fillText(o.s,x,y); x+=o.w; });
-  } else {
-    var x=PW-MG;
-    segs.forEach(function(o){ x-=o.w; ctx.direction=(o.t==='R'?'rtl':'ltr'); ctx.fillText(o.s,x,y); });
-  }
-  ctx.direction='rtl';
+  order.forEach(function(o){
+    if(base==='rtl') x-=o.w;
+    ctx.direction=(o.t==='R'?'rtl':'ltr');
+    ctx.fillText(o.s,x,y);
+    if(base!=='rtl') x+=o.w;
+  });
+  ctx.direction='rtl'; ctx.textAlign='right';
 }
 function renderPages(){
   const fs=parseInt($('fsize').value,10)||34;
