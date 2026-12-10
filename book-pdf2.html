@@ -82,6 +82,13 @@ function addPart(name,body,on){
 }
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fixRuns(t){
+  return t.split(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)/).map(function(seg){
+    if(!/[A-Za-z]/.test(seg)) return seg;
+    var tail=(seg.match(/\s*$/)||[''])[0];
+    return seg.slice(0,seg.length-tail.length)+'\u200E'+tail;
+  }).join('');
+}
 
 function build(){
   var out=$('out');
@@ -93,10 +100,10 @@ function build(){
   if(title) html+='<div class="doc-title">'+esc(title)+'</div>';
   parts.forEach(function(p){
     if(!p.on) return;
-    if(p.name.trim()) html+='<h3>'+esc(p.name.trim())+'</h3>';
+    if(p.name.trim()) html+='<h3>'+esc(fixRuns(p.name.trim()))+'</h3>';
     p.body.split(/\n+/).forEach(function(par){
       var t=par.trim();
-      if(t) html+='<p>'+esc(t)+'</p>';
+      if(t) html+='<p>'+esc(fixRuns(t))+'</p>';
     });
   });
   if(brand) html+='<div class="brand">'+esc(brand)+'</div>';
