@@ -1,0 +1,89 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صانع البوستات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@700&family=Noto+Kufi+Arabic:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;font-size:18px;line-height:1.5;margin:0;padding:16px;background:#f1f6fc;color:#1d1d1d;max-width:640px;margin-inline:auto}
+h1{margin:4px 0 8px;font-size:1.7rem}a.back{display:inline-block;padding:8px 0;color:#1a4a96;font-weight:700;text-decoration:none}
+.how{background:#e6f0fa;border-radius:14px;padding:14px;margin:8px 0 16px;color:#1a4a96}
+.step{background:#fff;border:1px solid #c6d4e6;border-radius:16px;padding:16px;margin:14px 0}
+.step h2{display:flex;align-items:center;gap:10px;font-size:1.2rem;margin:0 0 12px}
+.step h2 b{flex:none;width:34px;height:34px;border-radius:50%;background:#1a4a96;color:#fff;display:flex;align-items:center;justify-content:center}
+label{display:block;color:#444;margin:10px 0 6px;font-weight:600}
+input,textarea,select{font:inherit;width:100%;padding:14px;border:2px solid #c6d4e6;border-radius:12px;min-height:56px;background:#fff}
+textarea{min-height:120px}input[type=range]{padding:0}input[type=color]{padding:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,.btn{font:inherit;min-height:56px;padding:0 18px;border:2px solid #c6d4e6;border-radius:12px;background:#fff;color:#1d1d1d;cursor:pointer}
+.row button{flex:1 1 140px}
+button[aria-pressed=true]{border-color:#1a4a96;background:#e6f0fa;color:#1a4a96;font-weight:700}
+button.go{background:#1a4a96;color:#fff;border-color:#1a4a96;width:100%;font-size:1.15rem;font-weight:700;margin-top:10px}
+button.tpl{background:#fff8e1;border-color:#ffd166}
+img.out{display:block;max-width:100%;margin:12px auto;border:1px solid #ccc;border-radius:8px}
+canvas{display:none}.note{color:#555;font-size:.95rem;margin:8px 0}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:10px;text-align:center}
+details{margin:10px 0}summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1a4a96}
+</style><style>.mine .it{display:flex;gap:8px;margin:8px 0}.mine .it button.n{flex:1;background:#fff8e1;border-color:#ffd166;text-align:center}.mine .it button.s{flex:none;width:56px;padding:0}.mine .it button.x{color:#8a2b2b;border-color:#8a2b2b}.mine input{margin:8px 0}</style></head><body><a class="back" href="index.html">← الرئيسية</a>
+<h1>صانع البوستات</h1>
+<div class="how"><b>إزاي أستخدمه؟</b> اضغط على قالب جاهز، عدّل الكلام لو عايز، وبعدين اضغط «نزّل الصورة». الصورة بتتعمل على موبايلك.</div>
+<div class="step mine" id="mine"><h2><b>⭐</b> قوالبي أنا</h2><div id="mylist"></div><label for="myname">اسم القالب</label><input id="myname" placeholder="مثال: بوست الصبح"><button class="go" id="mysave" type="button">احفظ الشكل الحالي كقالب</button><p class="note" id="mymsg" role="status">بتختار الاسم اللي إنت عايزه. القوالب بتتحفظ على موبايلك بس.</p></div>
+<div class="step"><h2><b>١</b> اختار قالب جاهز</h2><div class="row" id="tpls"></div><p class="note">القالب بيظبط الكلام والشكل والمقاس مرة واحدة.</p></div>
+<div class="step"><h2><b>٢</b> اكتب الكلام</h2>
+<label for="t">الآية أو العبارة</label><textarea id="t">إِنَّ مَعَ الْعُسْرِ يُسْرًا</textarea>
+<label for="s">المصدر (اختياري)</label><input id="s" value="سورة الشرح">
+<label for="b">اسم الصفحة</label><input id="b" value="سكينة">
+<label>الشكل</label><div class="row" id="styles"></div>
+<label>المقاس</label><div class="row" id="sizes"></div>
+<details><summary>خيارات إضافية: صورة خلفية</summary><input id="p" type="file" accept="image/*"><div class="row"><button type="button" id="rm" hidden>شيل الصورة</button></div></details></div>
+<div class="step"><h2><b>٣</b> نزّل الصورة</h2><p class="note" id="err" role="alert"></p><img id="out" class="out" alt="معاينة البوست"><button class="go" type="button" id="dl">نزّل الصورة</button><p class="note">لو التنزيل ماظهرش، اضغط مطولاً على الصورة واختار حفظ.</p></div>
+<canvas id="cv"></canvas>
+<script>
+
+const STYLES=[{id:'sakina',name:'بيج وأخضر',bg:'#eaf2fb',fg:'#1a4a96',accent:'#a88c5a',overlay:'rgba(244,238,225,0.82)'},{id:'dark',name:'أخضر غامق',bg:'#183026',fg:'#eaf2fb',accent:'#c9aa6e',overlay:'rgba(24,48,38,0.78)'},{id:'bw',name:'أبيض وأسود',bg:'#ffffff',fg:'#0f0f0f',accent:'#787878',overlay:'rgba(255,255,255,0.82)'},{id:'night',name:'أسود وذهبي',bg:'#0b0b0b',fg:'#f5f1e6',accent:'#ffd166',overlay:'rgba(0,0,0,0.7)'}];
+const NASKH='700 {S}px "Noto Naskh Arabic", serif',KUFI='500 {S}px "Noto Kufi Arabic", sans-serif';
+const $=id=>document.getElementById(id);
+function wrap(ctx,text,maxw){const lines=[];for(const para of text.split('\n')){let cur='';for(const w of para.split(/\s+/).filter(Boolean)){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width<=maxw)cur=t;else{if(cur)lines.push(cur);cur=w}}if(cur)lines.push(cur)}return lines}
+function btns(id,arr,get,set,after){const box=$(id);box.innerHTML='';arr.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.name;b.setAttribute('aria-pressed',get()===o.id);b.onclick=()=>{set(o.id);btns(id,arr,get,set,after);after()};box.appendChild(b)})}
+function fonts(){return Promise.all([document.fonts.load(NASKH.replace('{S}',40),'ع'),document.fonts.load(KUFI.replace('{S}',40),'ع')])}
+function cover(ctx,img,w,h){const r=Math.max(w/img.width,h/img.height);ctx.drawImage(img,(w-img.width*r)/2,(h-img.height*r)/2,img.width*r,img.height*r)}
+function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function loadPhoto(file,cb,errEl){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>cb(im);im.onerror=()=>errEl.textContent='الصورة دي ما اتفتحتش. جرب صورة تانية.';im.src=r.result};r.readAsDataURL(file)}
+function drawVerse(cv,o){const st=o.st,w=o.w,h=o.h;cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillStyle=st.bg;ctx.fillRect(0,0,w,h);if(o.photo){cover(ctx,o.photo,w,h);ctx.fillStyle=st.overlay;ctx.fillRect(0,0,w,h)}
+const m=Math.round(Math.min(w,h)*0.065);ctx.strokeStyle=st.accent;ctx.lineWidth=3;ctx.strokeRect(m,m,w-2*m,h-2*m);ctx.lineWidth=1;ctx.strokeRect(m+14,m+14,w-2*m-28,h-2*m-28);
+const maxw=w-2*m-Math.round(w*0.14),avail=h*(h<800?0.4:0.5);let fs=Math.round(Math.min(w,h)*(h<800?0.13:0.09)),lines=[],lh=0;
+for(;fs>28;fs-=4){ctx.font=NASKH.replace('{S}',fs);lines=wrap(ctx,o.text,maxw);lh=Math.round(fs*1.75);if(lines.length*lh<=avail)break}
+const total=lines.length*lh,small=Math.round(Math.min(w,h)*0.038),extra=o.source?small*2.4:20;let y=(h-total-extra)/2;
+ctx.fillStyle=st.fg;ctx.font=NASKH.replace('{S}',fs);for(const l of lines){ctx.fillText(l,w/2,y+lh/2);y+=lh}
+ctx.strokeStyle=st.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w/2-60,y+16);ctx.lineTo(w/2+60,y+16);ctx.stroke();
+if(o.source){ctx.fillStyle=st.accent;ctx.font=KUFI.replace('{S}',small);ctx.fillText(o.source,w/2,y+16+small*1.5)}
+if(o.brand){ctx.fillStyle=st.fg;ctx.font=KUFI.replace('{S}',Math.round(small*1.15));ctx.fillText(o.brand,w/2,h-m-small*1.6)}}
+function applyTpl(list,set){const box=$('tpls');list.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tpl';b.textContent=t.name;b.onclick=()=>set(t);box.appendChild(b)})}
+
+const SIZES=[{id:'post',name:'بوست',w:1080,h:1350},{id:'square',name:'مربع',w:1080,h:1080},{id:'story',name:'ستوري / ريلز',w:1080,h:1920},{id:'cover',name:'غلاف فيسبوك',w:1640,h:624}];
+const TPL=[{name:'آية قرآنية',t:'إِنَّ مَعَ الْعُسْرِ يُسْرًا',s:'سورة الشرح',b:'سكينة',st:'sakina',sz:'post'},{name:'دعاء',t:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ',s:'',b:'سكينة',st:'dark',sz:'post'},{name:'حكمة اليوم',t:'من جدّ وجد ومن زرع حصد',s:'حكمة',b:'سكينة',st:'bw',sz:'square'},{name:'ستوري',t:'سبحان الله وبحمده',s:'',b:'سكينة',st:'night',sz:'story'},{name:'الدون',t:'The Don Never Sleeps',s:'',b:'الدون لا ينام',st:'night',sz:'post'}];
+let styleId='sakina',sizeId='post',photo=null;const cv=$('cv');
+function draw(){drawVerse(cv,{text:$('t').value,source:$('s').value,brand:$('b').value,st:STYLES.find(s=>s.id===styleId),w:SIZES.find(s=>s.id===sizeId).w,h:SIZES.find(s=>s.id===sizeId).h,photo});$('out').src=cv.toDataURL('image/png')}
+async function render(){try{await fonts();$('err').textContent='';draw()}catch(e){$('err').textContent='الخط ما اتحملش. حدّث الصفحة.'}}
+function ui(){btns('styles',STYLES,()=>styleId,v=>styleId=v,render);btns('sizes',SIZES,()=>sizeId,v=>sizeId=v,render)}
+applyTpl(TPL,t=>{$('t').value=t.t;$('s').value=t.s;$('b').value=t.b;styleId=t.st;sizeId=t.sz;ui();render()});
+ui();['t','s','b'].forEach(i=>$(i).addEventListener('input',render));
+$('p').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadPhoto(f,im=>{photo=im;$('rm').hidden=false;render()},$('err'))});
+$('rm').onclick=()=>{photo=null;$('rm').hidden=true;$('p').value='';render()};
+$('dl').onclick=()=>dl($('out').src,'post.png');render();
+const MINE_GET=()=>({t:$('t').value,s:$('s').value,b:$('b').value,st:styleId,sz:sizeId});const MINE_SET=v=>{$('t').value=v.t;$('s').value=v.s;$('b').value=v.b;styleId=v.st;sizeId=v.sz;ui();render()};
+(function(){const KEY='mine_'+location.pathname.split('/').pop();
+const L=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const S=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){$('mymsg').textContent='مقدرتش أحفظ على الموبايل.';return false}};
+let del=-1;
+function show(){const a=L(),b=$('mylist');b.innerHTML='';
+ if(!a.length){const p=document.createElement('p');p.className='note';p.textContent='لسه معندكش قوالب. اظبط الشكل، اكتب اسم، واضغط حفظ.';b.appendChild(p)}
+ a.forEach((t,i)=>{const r=document.createElement('div');r.className='it';
+  const n=document.createElement('button');n.type='button';n.className='n';n.textContent=t.name;n.onclick=()=>{MINE_SET(t.v);$('mymsg').textContent='اتطبق: '+t.name};
+  const e=document.createElement('button');e.type='button';e.className='s';e.textContent='✎';e.setAttribute('aria-label','غيّر الاسم');e.onclick=()=>{const nn=(prompt('الاسم الجديد',t.name)||'').trim();if(!nn)return;const x=L();x[i].name=nn;S(x);$('mymsg').textContent='اتغيّر الاسم';show()};
+  const d=document.createElement('button');d.type='button';d.className='s x';d.textContent=del===i?'تأكيد؟':'🗑';d.setAttribute('aria-label','امسح');d.onclick=()=>{if(del!==i){del=i;show();return}const x=L();x.splice(i,1);S(x);del=-1;$('mymsg').textContent='اتمسح';show()};
+  r.append(n,e,d);b.appendChild(r)})}
+$('mysave').onclick=()=>{const name=$('myname').value.trim();if(!name){$('mymsg').textContent='اكتب اسم للقالب الأول.';return}
+ const a=L(),v=MINE_GET(),k=a.findIndex(t=>t.name===name);if(k>=0){a[k].v=v;$('mymsg').textContent='اتحدّث القالب: '+name}else{a.push({name,v});$('mymsg').textContent='اتحفظ القالب: '+name}
+ if(S(a)){$('myname').value='';del=-1;show()}};
+show()})();
+</script></body></html>
