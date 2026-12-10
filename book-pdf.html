@@ -216,7 +216,7 @@ function bidiSegs(line,base,noMerge){
 }
 function drawBidi(ctx,line,base,font,y){
   ctx.font=font;
-  var segs=bidiSegs(line,base,true);
+  var segs=bidiSegs(line,base);
   function chunks(o){
     var out=[],re=/\s+|\S+/g,m;
     while((m=re.exec(o.s))!==null) out.push({s:m[0],sp:/^\s+$/.test(m[0]),t:o.t});
