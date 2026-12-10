@@ -67,6 +67,14 @@ function splitText(raw){
   const t=raw.replace(/\r/g,'').trim();
   if(!t) return [];
   let blocks=t.split(/\n\s*\n+/).map(s=>s.trim()).filter(Boolean);
+  const merged=[];
+  for(let i=0;i<blocks.length;i++){
+    const b=blocks[i], lines=b.split('\n');
+    const lone=lines.length===1 && b.length<60 && !/[.؟!،]$/.test(b);
+    if(lone && i<blocks.length-1){ blocks[i+1]=b+'\n'+blocks[i+1]; continue; }
+    merged.push(b);
+  }
+  blocks=merged;
   if(blocks.length<2){
     const lines=t.split('\n');const out=[];let cur=null;
     lines.forEach(l=>{
@@ -83,7 +91,8 @@ function splitText(raw){
     const first=lines[0].trim();
     const rest=lines.slice(1).join('\n').trim();
     if(rest && first.length<=80) return {title:first,body:rest,on:true};
-    return {title:'الجزء '+(i+1),body:b.trim(),on:true};
+    const head=(b.trim().split(/\s+/).slice(0,5).join(' '));
+    return {title:'الجزء '+(i+1)+' — '+head,body:b.trim(),on:true};
   });
 }
 
