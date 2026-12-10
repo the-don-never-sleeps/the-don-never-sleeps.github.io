@@ -172,6 +172,17 @@ function splitSentences(t){
   });
   return out.filter(Boolean);
 }
+function attachTrailing(t){
+  var m=t.match(/[\s.!?؟:;،»)\]]+$/);
+  if(!m) return t;
+  var before=t.slice(0,m.index), last='';
+  for(var i=before.length-1;i>=0;i--){
+    if(/[A-Za-z]/.test(before[i])){ last='ltr'; break; }
+    if(/[\u0590-\u08FF]/.test(before[i])){ last='rtl'; break; }
+  }
+  if(last==='ltr') return before+'\u200E'+m[0];
+  return t;
+}
 function firstStrong(t){
   for(var i=0;i<t.length;i++){
     if(/[A-Za-z]/.test(t[i])) return 'ltr';
@@ -214,7 +225,7 @@ function renderPages(){
     ctx.fillStyle='#16202b';
     splitSentences(p.body).forEach(function(sent){
       const base=firstStrong(sent);
-      const lines=wrap(ctx,sent,'400 '+fs+'px '+FF,maxW);
+      const lines=wrap(ctx,attachTrailing(sent),'400 '+fs+'px '+FF,maxW);
       lines.forEach(l=>{
         const head=isHeading(l) && lines.length<3;
         const f=head? '700 '+(fs+1)+'px '+FF : '400 '+fs+'px '+FF;
