@@ -160,6 +160,25 @@ function wrap(ctx,text,font,maxW){
   return out;
 }
 
+function splitSentences(t){
+  const out=[];
+  t.split('\n').forEach(function(par){
+    var cur='';
+    for(var i=0;i<par.length;i++){
+      cur+=par[i];
+      if(/[.!?؟]/.test(par[i]) && (i+1>=par.length || /\s/.test(par[i+1]))){ if(cur.trim()) out.push(cur.trim()); cur=''; }
+    }
+    if(cur.trim()) out.push(cur.trim());
+  });
+  return out.filter(Boolean);
+}
+function firstStrong(t){
+  for(var i=0;i<t.length;i++){
+    if(/[A-Za-z]/.test(t[i])) return 'ltr';
+    if(/[\u0590-\u08FF]/.test(t[i])) return 'rtl';
+  }
+  return 'rtl';
+}
 function isHeading(s){ const t=s.trim(); return t.length>0 && t.length<46 && !/[.؟!،]$/.test(t); }
 
 function renderPages(){
@@ -193,17 +212,19 @@ function renderPages(){
     tl.forEach(l=>{ if(y+lh*1.3>PH-MG-60) newPage(); ctx.fillText(l,PW-MG,y); y+=Math.round(lh*1.3); });
     y+=6;
     ctx.fillStyle='#16202b';
-    const lines=wrap(ctx,p.body,'400 '+fs+'px '+FF,maxW);
-    lines.forEach(l=>{
-      const head=isHeading(l);
-      const f=head? '700 '+(fs+1)+'px '+FF : '400 '+fs+'px '+FF;
-      if(y+lh>PH-MG-60){ newPage(); ctx.fillStyle='#16202b'; }
-      ctx.font=f;
-      ctx.fillStyle=head?'#1a4a96':'#16202b';
-      const lat=(l.match(/[A-Za-z]/g)||[]).length, ara=(l.match(/[\u0600-\u06FF]/g)||[]).length;
-      if(lat>ara){ ctx.direction='ltr'; ctx.textAlign='left'; ctx.fillText(l,MG,y); ctx.direction='rtl'; ctx.textAlign='right'; }
-      else { ctx.fillText(l,PW-MG,y); }
-      y+=lh;
+    splitSentences(p.body).forEach(function(sent){
+      const base=firstStrong(sent);
+      const lines=wrap(ctx,sent,'400 '+fs+'px '+FF,maxW);
+      lines.forEach(l=>{
+        const head=isHeading(l) && lines.length<3;
+        const f=head? '700 '+(fs+1)+'px '+FF : '400 '+fs+'px '+FF;
+        if(y+lh>PH-MG-60){ newPage(); ctx.fillStyle='#16202b'; }
+        ctx.font=f;
+        ctx.fillStyle=head?'#1a4a96':'#16202b';
+        if(base==='ltr'){ ctx.direction='ltr'; ctx.textAlign='left'; ctx.fillText(l,MG,y); ctx.direction='rtl'; ctx.textAlign='right'; }
+        else { ctx.fillText(l,PW-MG,y); }
+        y+=lh;
+      });
     });
     y+=Math.round(lh*0.7);
   });
