@@ -269,6 +269,7 @@ $('go').onclick=()=>{
     prev.getContext('2d').drawImage(pages[0].cv,0,0,prev.width,prev.height);
     prev.style.display='block';
     window.__pdf={bytes:pdf.length,pages:pages.length,parts:chosen.length};
+    window.__pages=pages.map(function(p){return p.cv});
     let bin=''; for(let i=0;i<pdf.length;i++) bin+=String.fromCharCode(pdf[i]);
     window.__pdfB64=btoa(bin);
     msg.className='note ok';
