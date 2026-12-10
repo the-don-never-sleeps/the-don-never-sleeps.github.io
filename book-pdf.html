@@ -220,6 +220,7 @@ function drawBidi(ctx,line,base,font,y){
   function chunks(o){
     var out=[],re=/\s+|\S+/g,m;
     while((m=re.exec(o.s))!==null) out.push({s:m[0],sp:/^\s+$/.test(m[0]),t:o.t});
+    ctx.direction='ltr';
     out.forEach(function(c){ c.w=ctx.measureText(c.s).width });
     return out;
   }
