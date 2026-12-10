@@ -217,15 +217,35 @@ function bidiSegs(line,base,noMerge){
 function drawBidi(ctx,line,base,font,y){
   ctx.font=font;
   var segs=bidiSegs(line,base,true);
-  segs.forEach(function(o){ o.w=ctx.measureText(o.s).width });
-  var order=(base==='rtl')? segs.slice().reverse() : segs;
+  function chunks(o){
+    var out=[],re=/\s+|\S+/g,m;
+    while((m=re.exec(o.s))!==null) out.push({s:m[0],sp:/^\s+$/.test(m[0]),t:o.t});
+    out.forEach(function(c){ c.w=ctx.measureText(c.s).width });
+    return out;
+  }
   var x=(base==='rtl')? PW-MG : MG;
   ctx.textAlign='left';
-  order.forEach(function(o){
-    if(base==='rtl') x-=o.w;
-    ctx.direction=(o.t==='R'?'rtl':'ltr');
-    ctx.fillText(o.s,x,y);
-    if(base!=='rtl') x+=o.w;
+  segs.forEach(function(o){
+    var cs=chunks(o);
+    var W=0; cs.forEach(function(c){ W+=c.w });
+    if(o.t==='R'){
+      if(base==='rtl'){
+        cs.forEach(function(c){ x-=c.w; if(!c.sp){ ctx.direction='rtl'; ctx.fillText(c.s,x,y); } });
+      } else {
+        var xr=x+W;
+        cs.forEach(function(c){ xr-=c.w; if(!c.sp){ ctx.direction='rtl'; ctx.fillText(c.s,xr,y); } });
+        x+=W;
+      }
+    } else {
+      if(base==='rtl'){
+        var xl=x-W;
+        var cx=xl;
+        cs.forEach(function(c){ if(!c.sp){ ctx.direction='ltr'; ctx.fillText(c.s,cx,y); } cx+=c.w; });
+        x=xl;
+      } else {
+        cs.forEach(function(c){ if(!c.sp){ ctx.direction='ltr'; ctx.fillText(c.s,x,y); } x+=c.w; });
+      }
+    }
   });
   ctx.direction='rtl'; ctx.textAlign='right';
 }
